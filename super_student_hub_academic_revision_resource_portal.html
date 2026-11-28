@@ -1,0 +1,2636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-fscale=1.0">
+    <title>Super Student HUB — Academic Revision, PDF &amp; WhatsApp Learning Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- jsPDF & pdf-lib for live multi-page PDF generation & merging -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        royal: {
+                            50: '#eef4ff',
+                            100: '#d9e6ff',
+                            500: '#2563eb',
+                            600: '#1d4ed8',
+                            700: '#1e40af',
+                            800: '#1e3a8a',
+                            900: '#0f172a',
+                        },
+                        gold: {
+                            300: '#fde047',
+                            400: '#facc15',
+                            500: '#eab308',
+                            600: '#ca8a04',
+                        },
+                        whatsapp: {
+                            500: '#25D366',
+                            600: '#128C7E',
+                            700: '#075E54'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom scrollbar & smooth transitions */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Metro line hover animation */
+        .metro-station {
+            cursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+        .metro-station:hover {
+            filter: drop-shadow(0 0 8px rgba(234, 179, 8, 0.75));
+        }
+
+        /* 3D Flashcard Flip */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+
+        /* Dropdown menu hover & focus support */
+        .nav-dropdown:hover .nav-dropdown-menu,
+        .nav-dropdown:focus-within .nav-dropdown-menu {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-900 antialiased min-h-screen flex flex-col selection:bg-blue-600 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- ========================================================= -->
+    <!-- STICKY TOP HEADER & NAVIGATION (ICT Rescue + SSH Hybrid) -->
+    <!-- ========================================================= -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <!-- Top Bar -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-[72px] gap-3">
+
+                <!-- Brand Logo & Crest (Exact Spelling: Super Student HUB) -->
+                <div class="flex items-center gap-3 cursor-pointer group shrink-0" onclick="navigateTo('home')">
+                    <div id="brand-logo-wrapper" class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-slate-950 border-2 border-amber-400/80 shadow-md shadow-amber-500/20 flex items-center justify-center overflow-hidden group-hover:scale-105 transition-transform">
+                        <!-- Custom SVG Emblem inspired by logo.jpeg: Graduation Cap, Open Book, PDF & Gold Plus -->
+                        <svg id="default-brand-svg" viewBox="0 0 64 64" class="w-10 h-10" aria-label="Super Student HUB Emblem">
+                            <defs>
+                                <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#fef08a"/>
+                                    <stop offset="50%" stop-color="#eab308"/>
+                                    <stop offset="100%" stop-color="#b45309"/>
+                                </linearGradient>
+                                <linearGradient id="blueGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#3b82f6"/>
+                                    <stop offset="100%" stop-color="#1e3a8a"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Gold Halo Ring -->
+                            <circle cx="32" cy="34" r="24" fill="none" stroke="url(#goldGrad)" stroke-width="2" opacity="0.85"/>
+                            <!-- Open Book Base -->
+                            <path d="M10 46 Q21 41 32 47 Q43 41 54 46 L50 52 Q41 48 32 53 Q23 48 14 52 Z" fill="url(#blueGrad)" stroke="url(#goldGrad)" stroke-width="1.3"/>
+                            <!-- PDF Document Sheet -->
+                            <rect x="20" y="21" width="22" height="24" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+                            <rect x="22" y="24" width="16" height="6.5" rx="1.5" fill="#dc2626"/>
+                            <text x="30" y="29" text-anchor="middle" font-size="5.2" font-weight="900" fill="#ffffff" font-family="Inter, sans-serif">PDF</text>
+                            <path d="M25 36 H35 M25 40 H32" stroke="#64748b" stroke-width="1.6" stroke-linecap="round"/>
+                            <!-- Graduation Cap Top -->
+                            <polygon points="32,7 50,15 32,22 14,15" fill="#1e293b" stroke="url(#goldGrad)" stroke-width="1.5"/>
+                            <path d="M22 18 V22 Q32 25 42 22 V18" fill="#0f172a" stroke="url(#goldGrad)" stroke-width="1"/>
+                            <line x1="47" y1="16" x2="47" y2="25" stroke="#facc15" stroke-width="1.5"/>
+                            <!-- Glowing Gold Plus Badge -->
+                            <path d="M43 32 H47 V36 H51 V40 H47 V44 H43 V40 H39 V36 H43 Z" fill="url(#goldGrad)" stroke="#78350f" stroke-width="0.8"/>
+                        </svg>
+                        <img id="custom-brand-img" src="" alt="Super Student HUB Logo" class="hidden w-full h-full object-cover">
+                    </div>
+
+                    <div class="leading-tight">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-base sm:text-xl font-extrabold tracking-tight text-slate-950">
+                                Super Student <span class="bg-gradient-to-r from-blue-700 via-indigo-600 to-amber-500 bg-clip-text text-transparent">HUB</span>
+                            </span>
+                            <button type="button" onclick="event.stopPropagation(); openLogoModal()" title="Customize Emblem / Logo" class="opacity-60 hover:opacity-100 text-slate-400 hover:text-blue-600 text-xs p-1 rounded transition">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                        </div>
+                        <p class="hidden sm:block text-[11px] font-medium text-slate-500">Academic Resource, Revision &amp; WhatsApp Learning Portal</p>
+                    </div>
+                </div>
+
+                <!-- Live Global Search Bar (ICT Rescue Style) -->
+                <div class="hidden md:flex items-center flex-1 max-w-md mx-2 relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 text-slate-400 text-xs"></i>
+                    <input id="global-search" type="search" oninput="handleGlobalSearch(this.value)"
+                           placeholder="Search subjects, topics, homework, or terms…"
+                           class="w-full pl-9 pr-4 py-2 bg-slate-100 hover:bg-slate-200/70 focus:bg-white border border-slate-200 focus:border-blue-600 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-600/20 transition-all">
+                </div>
+
+                <!-- Right Controls: Quota Badge, Role Switcher, Account / Post Button -->
+                <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                    <!-- Free Downloads Left Counter Badge -->
+                    <div id="quota-badge" onclick="openPaywallModal()" title="Click to view Premium Pass details"
+                         class="cursor-pointer hidden lg:flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 px-3 py-1.5 rounded-xl text-xs font-bold transition">
+                        <i class="fa-solid fa-download text-amber-600"></i>
+                        <span>Free Downloads: <span id="quota-count-text" class="text-blue-700">2/2</span></span>
+                    </div>
+
+                    <!-- Student / Teacher Role Switcher Pill -->
+                    <div class="bg-slate-100 p-1 rounded-xl flex items-center border border-slate-200 text-xs font-semibold">
+                        <button type="button" id="role-btn-student" onclick="setRole('student')"
+                                class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-graduate text-blue-600"></i>
+                            <span>Student</span>
+                        </button>
+                        <button type="button" id="role-btn-teacher" onclick="setRole('teacher')"
+                                class="px-2.5 sm:px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-900 transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-chalkboard-user text-emerald-600"></i>
+                            <span>Teacher</span>
+                        </button>
+                    </div>
+
+                    <!-- Student Account Button OR Teacher Post Resource CTA -->
+                    <button type="button" id="header-auth-btn" onclick="openAuthModal()"
+                            class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition shadow-sm">
+                        <i class="fa-solid fa-right-to-bracket text-amber-400"></i>
+                        <span>Log in / Join</span>
+                    </button>
+
+                    <button type="button" id="header-post-btn" onclick="openPostModal()"
+                            class="hidden items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-md shadow-emerald-600/20">
+                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                        <span class="hidden sm:inline">Post Resource</span>
+                    </button>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button type="button" onclick="toggleMobileDrawer()" aria-label="Toggle Menu"
+                            class="md:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Secondary Structured Navigation Bar (ICT Rescue Multi-Dropdown Style) -->
+        <nav class="hidden md:block bg-slate-50/90 border-t border-slate-200/80" aria-label="Main Navigation">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-11 text-xs font-semibold">
+                <div class="flex items-center space-x-1">
+                    <button type="button" onclick="navigateTo('home')" id="nav-link-home"
+                            class="px-3 py-1.5 rounded-lg bg-blue-600 text-white transition">
+                        Home
+                    </button>
+
+                    <!-- Dropdown 1: My Year / Course -->
+                    <div class="relative nav-dropdown">
+                        <button type="button" class="px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-200/70 flex items-center gap-1.5 transition">
+                            <span>My Year / Course</span>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+                        </button>
+                        <div class="nav-dropdown-menu hidden absolute left-0 top-full pt-1 w-52 z-50">
+                            <div class="bg-white rounded-xl border border-slate-200 shadow-xl p-1.5 space-y-0.5">
+                                <button onclick="filterByYearAndScroll('Year 9')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50 flex items-center gap-2.5 text-slate-700">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Year 9 · Foundation
+                                </button>
+                                <button onclick="filterByYearAndScroll('Year 10')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50 flex items-center gap-2.5 text-slate-700">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> Year 10 · IGCSE Part 1
+                                </button>
+                                <button onclick="filterByYearAndScroll('Year 11')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50 flex items-center gap-2.5 text-slate-700">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Year 11 · IGCSE Final
+                                </button>
+                                <button onclick="filterByYearAndScroll('Year 12')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50 flex items-center gap-2.5 text-slate-700">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span> Year 12 · IAS / A Level
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dropdown 2: All 9 Subjects -->
+                    <div class="relative nav-dropdown">
+                        <button type="button" class="px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-200/70 flex items-center gap-1.5 transition">
+                            <span>Subjects (9)</span>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+                        </button>
+                        <div class="nav-dropdown-menu hidden absolute left-0 top-full pt-1 w-64 z-50">
+                            <div id="nav-subjects-list" class="bg-white rounded-xl border border-slate-200 shadow-xl p-1.5 grid grid-cols-1 gap-0.5 max-h-80 overflow-y-auto">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dropdown 3: Revise & Practise -->
+                    <div class="relative nav-dropdown">
+                        <button type="button" class="px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-200/70 flex items-center gap-1.5 transition">
+                            <span>Revise &amp; Practise</span>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+                        </button>
+                        <div class="nav-dropdown-menu hidden absolute left-0 top-full pt-1 w-56 z-50">
+                            <div class="bg-white rounded-xl border border-slate-200 shadow-xl p-1.5 space-y-0.5">
+                                <button onclick="scrollToSection('resource-hub-section')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50 text-slate-700 flex items-center gap-2">
+                                    <i class="fa-solid fa-file-pdf text-rose-500 w-4"></i> Resource &amp; PDF Hub
+                                </button>
+                                <button onclick="openToolModal('quiz')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50 text-slate-700 flex items-center gap-2">
+                                    <i class="fa-solid fa-stopwatch text-blue-600 w-4"></i> Timed Mock Quiz
+                                </button>
+                                <button onclick="openToolModal('flashcards')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50 text-slate-700 flex items-center gap-2">
+                                    <i class="fa-solid fa-layer-group text-amber-500 w-4"></i> Interactive Flashcards
+                                </button>
+                                <button onclick="openToolModal('planner')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50 text-slate-700 flex items-center gap-2">
+                                    <i class="fa-solid fa-calendar-check text-emerald-600 w-4"></i> Revision Planner
+                                </button>
+                                <button onclick="openToolModal('checklist')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50 text-slate-700 flex items-center gap-2">
+                                    <i class="fa-solid fa-list-check text-indigo-600 w-4"></i> Specification Checklist
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="navigateTo('forum')" id="nav-link-forum"
+                            class="px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-200/70 transition flex items-center gap-1.5">
+                        <i class="fa-brands fa-whatsapp text-emerald-600"></i>
+                        <span>Class Forum</span>
+                        <span class="px-1.5 py-0.2 bg-emerald-100 text-emerald-800 rounded-full text-[10px]">Live</span>
+                    </button>
+
+                    <button type="button" onclick="navigateTo('support')" id="nav-link-support"
+                            class="px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-200/70 transition">
+                        Support Desk
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-3 text-[11px] text-slate-500">
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        WhatsApp Learning Sync Active
+                    </span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mobile Drawer Menu -->
+        <div id="mobile-drawer" class="hidden md:hidden bg-white border-t border-slate-200 px-4 py-4 space-y-3">
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="search" oninput="handleGlobalSearch(this.value)" placeholder="Search subjects, topics, homework…"
+                       class="w-full pl-9 pr-3 py-2 bg-slate-100 rounded-xl text-xs focus:outline-none">
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs font-semibold">
+                <button onclick="navigateTo('home'); toggleMobileDrawer()" class="p-2.5 rounded-xl bg-blue-50 text-blue-700 text-center">Home &amp; Hub</button>
+                <button onclick="navigateTo('forum'); toggleMobileDrawer()" class="p-2.5 rounded-xl bg-slate-100 text-slate-700 text-center">Class Forum</button>
+                <button onclick="navigateTo('support'); toggleMobileDrawer()" class="p-2.5 rounded-xl bg-slate-100 text-slate-700 text-center">Support</button>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+                <span class="font-semibold text-slate-600">Free Quota: <strong id="mobile-quota-text" class="text-blue-600">2/2</strong></span>
+                <button onclick="openPaywallModal(); toggleMobileDrawer()" class="text-amber-700 font-bold underline">Unlock Unlimited ($2)</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- MAIN VIEW 1: HOME, HERO METRO MAP, SUBJECTS & PDF HUB     -->
+    <!-- ========================================================= -->
+    <main id="view-home" class="flex-1">
+
+        <!-- 1. HERO SECTION & INTERACTIVE REVISION METRO MAP (ICT Rescue Signature) -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+
+                <!-- Left Column: Hero Copy, Status Bar, Course Picker -->
+                <div class="lg:col-span-6 space-y-5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold">
+                        <i class="fa-solid fa-sparkles text-amber-500"></i>
+                        <span>Year 9 – Year 12 · All 9 Core Subjects</span>
+                    </div>
+
+                    <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-slate-950 leading-[1.12]">
+                        IGCSE Every Subject on <span class="text-blue-700">Super Student HUB</span>
+                    </h1>
+
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        Verified teacher PDFs, homework assignments, exam papers &amp; mark schemes synced directly from class WhatsApp groups — paired with video explanations, interactive flashcards, and self-marking quizzes.
+                    </p>
+
+                    <!-- Guest / Student / Teacher Status Bar -->
+                    <div id="hero-status-bar" class="bg-slate-100 border border-slate-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5 text-xs text-slate-700">
+                            <span class="text-base">👋</span>
+                            <span id="hero-status-text">
+                                <strong>Student Mode:</strong> Free notes, flashcards &amp; quizzes + <strong>2 free PDF downloads</strong>.
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="toggleQuickRole()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-xs font-bold text-slate-800 shadow-sm transition">
+                                Switch Role
+                            </button>
+                            <button type="button" onclick="openPaywallModal()" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition">
+                                Premium Pass
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Start Box (ICT Rescue Style) -->
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <button type="button" onclick="toggleYearPicker()"
+                                    class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition flex items-center gap-2">
+                                <i class="fa-solid fa-play text-xs"></i>
+                                <span>Start revising today</span>
+                            </button>
+                            <span class="text-xs text-slate-500 font-medium">Choose your year group or click any subject station on the map →</span>
+                        </div>
+
+                        <!-- Expandable Year Picker -->
+                        <div id="hero-year-picker" class="flex flex-wrap gap-2 pt-1">
+                            <button onclick="filterByYearAndScroll('Year 9')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Year 9 · Foundation</button>
+                            <button onclick="filterByYearAndScroll('Year 10')" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">Year 10 · IGCSE</button>
+                            <button onclick="filterByYearAndScroll('Year 11')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold transition">Year 11 · Exam Year</button>
+                            <button onclick="filterByYearAndScroll('Year 12')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Year 12 · A Level</button>
+                        </div>
+
+                        <p class="text-[11px] text-slate-400">
+                            Progress &amp; specification confidence ratings save automatically in this browser.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Column: Interactive SVG Academic Revision Metro Map -->
+                <div class="lg:col-span-6">
+                    <div class="bg-white border border-slate-200 rounded-3xl p-3 sm:p-4 shadow-md relative overflow-hidden">
+                        <div class="flex items-center justify-between px-2 pb-2">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                                <i class="fa-solid fa-route text-blue-600"></i> Academic Revision Metro Map
+                            </span>
+                            <span class="text-[11px] text-slate-400 font-medium">Click any subject station</span>
+                        </div>
+
+                        <svg viewBox="0 0 1000 680" class="w-full h-auto rounded-2xl bg-slate-50 border border-slate-100" role="img" aria-label="Academic Revision Metro Map showing Year 9, Year 10, Year 11 and Year 12 tracks converging at Exam Day with clickable stations for all 9 subjects">
+                            <defs>
+                                <pattern id="metroGrid" width="50" height="50" patternUnits="userSpaceOnUse">
+                                    <path d="M50 0H0V50" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+                                </pattern>
+                            </defs>
+                            <rect width="1000" height="680" fill="url(#metroGrid)"/>
+
+                            <!-- Year 9 Green Line -->
+                            <path d="M80 120 H560 L790 340 H890" fill="none" stroke="#059669" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+                            <text x="80" y="92" font-size="24" font-weight="800" fill="#0f172a">Year 9</text>
+                            <text x="165" y="92" font-size="18" font-weight="600" fill="#64748b">Foundation</text>
+
+                            <!-- Year 10 Blue Line -->
+                            <path d="M80 265 H610 L790 340 H890" fill="none" stroke="#2563eb" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+                            <text x="80" y="237" font-size="24" font-weight="800" fill="#0f172a">Year 10</text>
+                            <text x="180" y="237" font-size="18" font-weight="600" fill="#64748b">IGCSE Core</text>
+
+                            <!-- Year 11 Amber/Gold Line -->
+                            <path d="M80 415 H610 L790 340 H890" fill="none" stroke="#eab308" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+                            <text x="80" y="387" font-size="24" font-weight="800" fill="#0f172a">Year 11</text>
+                            <text x="180" y="387" font-size="18" font-weight="600" fill="#64748b">IGCSE Final</text>
+
+                            <!-- Year 12 Crimson Line -->
+                            <path d="M80 560 H560 L790 340 H890" fill="none" stroke="#e11d48" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+                            <text x="80" y="532" font-size="24" font-weight="800" fill="#0f172a">Year 12</text>
+                            <text x="180" y="532" font-size="18" font-weight="600" fill="#64748b">IAS / A Level</text>
+
+                            <!-- Clickable Subject Stations across lines -->
+                            <!-- Station 1: Mathematics -->
+                            <g class="metro-station" onclick="selectSubjectFromMap('Mathematics')">
+                                <circle cx="170" cy="120" r="14" fill="#ffffff" stroke="#059669" stroke-width="6"/>
+                                <rect x="115" y="142" width="110" height="24" rx="6" fill="#0f172a"/>
+                                <text x="170" y="158" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Mathematics</text>
+                            </g>
+
+                            <!-- Station 2: Physics -->
+                            <g class="metro-station" onclick="selectSubjectFromMap('Physics')">
+                                <circle cx="340" cy="120" r="14" fill="#ffffff" stroke="#059669" stroke-width="6"/>
+                                <rect x="295" y="142" width="90" height="24" rx="6" fill="#0f172a"/>
+                                <text x="340" y="158" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Physics</text>
+                            </g>
+
+                            <!-- Station 3: Chemistry -->
+                            <g class="metro-station" onclick="selectSubjectFromMap('Chemistry')">
+                                <circle cx="510" cy="120" r="14" fill="#ffffff" stroke="#059669" stroke-width="6"/>
+                                <rect x="460" y="142" width="100" height="24" rx="6" fill="#0f172a"/>
+                                <text x="510" y="158" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Chemistry</text>
+                            </g>
+
+                            <!-- Station 4: Biology -->
+                            <g class="metro-station" onclick="selectSubjectFromMap('Biology')">
+                                <circle cx="220" cy="265" r="14" fill="#ffffff" stroke="#2563eb" stroke-width="6"/>
+                                <rect x="175" y="287" width="90" height="24" rx="6" fill="#1e3a8a"/>
+                                <text x="220" y="303" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Biology</text>
+                            </g>
+
+                            <!-- Station 5: ICT -->
+                            <g class="metro-station" onclick="selectSubjectFromMap('ICT')">
+                                <circle cx="430" cy="265" r="14" fill="#ffffff" stroke="#2563eb" stroke-width="6"/>
+                                <rect x="395" y="287" width="70" height="24" rx="6" fill="#1e3a8a"/>
+                                <text x="430" y="303" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">ICT</text>
+                            </g>
+
+                            <!-- Station 6: English Literature -->
+                            <g class="metro-station" onclick="selectSubjectFromMap('English Literature')">
+                                <circle cx="230" cy="415" r="14" fill="#ffffff" stroke="#eab308" stroke-width="6"/>
+                                <rect x="155" y="437" width="150" height="24" rx="6" fill="#78350f"/>
+                                <text x="230" y="453" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">English Literature</text>
+                            </g>
+
+                            <!-- Station 7: Geography -->
+                            <g class="metro-station" onclick="selectSubjectFromMap('Geography')">
+                                <circle cx="460" cy="415" r="14" fill="#ffffff" stroke="#eab308" stroke-width="6"/>
+                                <rect x="410" y="437" width="100" height="24" rx="6" fill="#78350f"/>
+                                <text x="460" y="453" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Geography</text>
+                            </g>
+
+                            <!-- Station 8: Business -->
+                            <g class="metro-station" onclick="selectSubjectFromMap('Business')">
+                                <circle cx="240" cy="560" r="14" fill="#ffffff" stroke="#e11d48" stroke-width="6"/>
+                                <rect x="190" y="582" width="100" height="24" rx="6" fill="#881337"/>
+                                <text x="240" y="598" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Business</text>
+                            </g>
+
+                            <!-- Station 9: Islamiyat -->
+                            <g class="metro-station" onclick="selectSubjectFromMap('Islamiyat')">
+                                <circle cx="470" cy="560" r="14" fill="#ffffff" stroke="#e11d48" stroke-width="6"/>
+                                <rect x="420" y="582" width="100" height="24" rx="6" fill="#881337"/>
+                                <text x="470" y="598" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Islamiyat</text>
+                            </g>
+
+                            <!-- Exam Day Terminus Hub -->
+                            <circle cx="890" cy="340" r="32" fill="#ffffff" stroke="#0f172a" stroke-width="9"/>
+                            <circle cx="890" cy="340" r="12" fill="#eab308"/>
+                            <text x="890" y="405" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">Exam Day</text>
+
+                            <text x="80" y="655" font-size="16" font-weight="600" fill="#64748b">Click any station node to filter PDF resources &amp; launch practice quizzes</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 'REVISE TODAY' & EXAM COUNTDOWN BAND (ICT Rescue Section) -->
+        <section class="bg-slate-100/90 border-y border-slate-200 py-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                    <!-- Left Card: Revise Today Priority Queue -->
+                    <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                                    <span>📅 Revise today</span>
+                                </h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Short, daily practice on high-weight topics + latest WhatsApp PDF homework:</p>
+                            </div>
+                            <button onclick="openToolModal('quiz')" class="text-xs font-bold text-blue-600 hover:underline">Quick Quiz →</button>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            <!-- Item 1 -->
+                            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 hover:border-blue-400 bg-slate-50/60 transition">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-7 h-7 rounded-lg bg-blue-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0">1</span>
+                                    <div>
+                                        <p class="text-xs sm:text-sm font-bold text-slate-900">Mathematics · Calculus III &amp; Derivatives</p>
+                                        <p class="text-[11px] text-slate-500">Year 12 · Homework PDF + 10 Flashcards</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 ml-auto">
+                                    <button onclick="openToolModal('flashcards', 'Mathematics')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition">
+                                        Quiz + Cards →
+                                    </button>
+                                    <button onclick="triggerProtectedDownload('Calculus III - Integration & Derivatives Revision', 'Calculus_Homework_Set_4.pdf')"
+                                            class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                                        PDF ↓
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Item 2 -->
+                            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 hover:border-emerald-400 bg-slate-50/60 transition">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0">2</span>
+                                    <div>
+                                        <p class="text-xs sm:text-sm font-bold text-slate-900">ICT · Databases, SQL &amp; Digital Devices</p>
+                                        <p class="text-[11px] text-slate-500">Year 10 / 11 · Exam Paper + Marking Scheme</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 ml-auto">
+                                    <button onclick="openToolModal('flashcards', 'ICT')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">
+                                        Quiz + Cards →
+                                    </button>
+                                    <button onclick="triggerProtectedDownload('IGCSE ICT Paper 1 & 2 Complete Revision Pack', 'IGCSE_ICT_Revision_Pack.pdf')"
+                                            class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                                        PDF ↓
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Item 3 -->
+                            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 hover:border-amber-400 bg-slate-50/60 transition">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0">3</span>
+                                    <div>
+                                        <p class="text-xs sm:text-sm font-bold text-slate-900">Physics · Newtonian Equilibrium &amp; Forces</p>
+                                        <p class="text-[11px] text-slate-500">Year 11 · Lab Assignment + Video Tutorial</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 ml-auto">
+                                    <button onclick="openToolModal('flashcards', 'Physics')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition">
+                                        Quiz + Cards →
+                                    </button>
+                                    <button onclick="triggerProtectedDownload('Newtonian Physics & Equilibrium Lab Assignment', 'Physics_Lab_Report_Guidelines.pdf')"
+                                            class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                                        PDF ↓
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Card: Interactive Exam Date Countdown & Week-by-Week Plan -->
+                    <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-4">
+                        <div>
+                            <h2 class="text-lg font-extrabold text-slate-900">When is your exam?</h2>
+                            <p class="text-xs text-slate-500 mt-1">Set your target exam date to calculate a live countdown and generate a week-by-week revision plan.</p>
+
+                            <div class="mt-4 flex items-center gap-2">
+                                <input type="date" id="exam-date-input" onchange="calculateExamCountdown()"
+                                       class="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                                <button type="button" onclick="openToolModal('planner')"
+                                        class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shrink-0">
+                                    Full Plan
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="exam-countdown-display" class="bg-slate-900 text-white rounded-2xl p-4 flex items-center justify-between">
+                            <div>
+                                <p class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Countdown to Exam Day</p>
+                                <p id="countdown-days-label" class="text-2xl font-extrabold text-amber-400 mt-0.5">Select a date above</p>
+                                <p id="countdown-sub-label" class="text-[11px] text-slate-300 mt-0.5">We will schedule all 9 subjects automatically.</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-amber-400 text-xl">
+                                <i class="fa-solid fa-hourglass-half"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. ALL 9 SUBJECTS GRID WITH PROGRESS METERS (ICT Rescue Course Cards + SSH Subjects) -->
+        <section id="subjects-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-5">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-blue-600">Curriculum Coverage</span>
+                    <h2 class="text-2xl font-extrabold text-slate-950 tracking-tight">Your 9 Academic Subjects</h2>
+                </div>
+                <p class="text-xs text-slate-500">Click any subject to filter its PDFs or launch flashcards &amp; quizzes</p>
+            </div>
+
+            <div id="subjects-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Dynamically rendered 9 subject cards -->
+            </div>
+        </section>
+
+        <!-- 4. ACADEMIC RESOURCE & PDF HUB (Super Student Hub Core Engine) -->
+        <section id="resource-hub-section" class="bg-white border-y border-slate-200 py-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+                <!-- Header Banner -->
+                <div class="relative bg-gradient-to-r from-slate-950 via-blue-950 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 overflow-hidden shadow-lg">
+                    <div class="absolute -right-8 -bottom-10 opacity-10 text-amber-300 pointer-events-none">
+                        <i class="fa-solid fa-file-pdf text-[190px]"></i>
+                    </div>
+                    <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+                        <div class="max-w-2xl space-y-2">
+                            <span id="hub-mode-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-500/20 text-blue-200 border border-blue-400/30">
+                                <i class="fa-solid fa-user-graduate"></i> Student Mode · 2 Free PDF Downloads Included
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Academic Resource &amp; PDF Hub</h2>
+                            <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                                Download multi-page homework sets, term assignments, past exam papers, and marking schemes synced directly from teacher WhatsApp groups. Watch linked video tutorials or discuss solutions with classmates.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2.5 shrink-0">
+                            <button onclick="openPostModal()" id="hub-upload-cta" class="hidden px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition items-center gap-2 shadow-lg">
+                                <i class="fa-brands fa-whatsapp text-base"></i> Upload Teacher PDF
+                            </button>
+                            <button onclick="openPaywallModal()" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition flex items-center gap-2 shadow-lg">
+                                <i class="fa-solid fa-crown"></i> Unlimited Pass ($2.00)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search & Multi-Filter Controls Bar -->
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3 lg:space-y-0 lg:flex lg:items-center lg:justify-between gap-3">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="hub-search-input" oninput="renderResources()"
+                               placeholder="Search homework, assignments, subjects, or teachers..."
+                               class="w-full pl-9 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Subject Filter (All 9 Subjects) -->
+                        <select id="filter-subject" onchange="renderResources()" class="bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2.5 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer">
+                            <option value="all">All 9 Subjects</option>
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="Physics">Physics</option>
+                            <option value="Chemistry">Chemistry</option>
+                            <option value="English Literature">English Literature</option>
+                            <option value="Biology">Biology</option>
+                            <option value="ICT">ICT</option>
+                            <option value="Geography">Geography</option>
+                            <option value="Business">Business</option>
+                            <option value="Islamiyat">Islamiyat</option>
+                        </select>
+
+                        <!-- Resource Type Filter -->
+                        <select id="filter-type" onchange="renderResources()" class="bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2.5 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer">
+                            <option value="all">All Resource Types</option>
+                            <option value="Homework">Homework</option>
+                            <option value="Assignment">Assignment</option>
+                            <option value="Exam Paper">Exam Paper</option>
+                            <option value="Marking Scheme">Marking Scheme</option>
+                        </select>
+
+                        <!-- Year / Class Filter -->
+                        <select id="filter-grade" onchange="renderResources()" class="bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2.5 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer">
+                            <option value="all">All Classes (Year 9–12)</option>
+                            <option value="Year 9">Year 9</option>
+                            <option value="Year 10">Year 10</option>
+                            <option value="Year 11">Year 11</option>
+                            <option value="Year 12">Year 12</option>
+                        </select>
+
+                        <button type="button" onclick="resetHubFilters()" title="Reset Filters"
+                                class="px-3 py-2.5 rounded-xl bg-slate-200/70 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Resource Cards Grid -->
+                <div id="resource-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="resource-empty-state" class="hidden text-center py-14 bg-slate-50 rounded-2xl border border-dashed border-slate-300 p-6">
+                    <div class="w-14 h-14 rounded-2xl bg-slate-200/70 text-slate-400 flex items-center justify-center mx-auto mb-3 text-xl">
+                        <i class="fa-solid fa-folder-open"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-800">No resources matched your filters</h3>
+                    <p class="text-xs text-slate-500 mt-1">Try resetting filters or switching to another subject or year group.</p>
+                    <button onclick="resetHubFilters()" class="mt-4 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Show All Resources</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. INTERACTIVE REVISION TOOLS SECTION (ICT Rescue Tools Grid) -->
+        <section id="tools-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
+            <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600">Smart Study Suite</span>
+                <h2 class="text-2xl font-extrabold text-slate-950 tracking-tight">Interactive Revision Tools</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Self-marking quizzes, flip flashcards, specification confidence tracking, and live class collaboration.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Tool 1: Timed Mock Quiz -->
+                <div onclick="openToolModal('quiz')" class="cursor-pointer bg-white border border-slate-200 hover:border-blue-500 rounded-2xl p-5 shadow-sm hover:shadow-md transition group">
+                    <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-stopwatch"></i>
+                    </div>
+                    <h3 class="font-extrabold text-slate-900 text-base group-hover:text-blue-600 transition">Timed Mock Quiz</h3>
+                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">Multiple-choice exam questions across Mathematics, ICT, Sciences, Humanities &amp; Islamiyat with instant marking.</p>
+                </div>
+
+                <!-- Tool 2: Interactive Flashcards -->
+                <div onclick="openToolModal('flashcards')" class="cursor-pointer bg-white border border-slate-200 hover:border-amber-500 rounded-2xl p-5 shadow-sm hover:shadow-md transition group">
+                    <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <h3 class="font-extrabold text-slate-900 text-base group-hover:text-amber-600 transition">Interactive Flashcards</h3>
+                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">3D flip cards for key definitions, formulas, and exam command words across all 9 subjects.</p>
+                </div>
+
+                <!-- Tool 3: Specification Checklist -->
+                <div onclick="openToolModal('checklist')" class="cursor-pointer bg-white border border-slate-200 hover:border-emerald-500 rounded-2xl p-5 shadow-sm hover:shadow-md transition group">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                    <h3 class="font-extrabold text-slate-900 text-base group-hover:text-emerald-600 transition">Specification Checklist</h3>
+                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">Rate every syllabus topic Red, Amber, or Green to track weak spots and update subject progress bars.</p>
+                </div>
+
+                <!-- Tool 4: Revision Planner -->
+                <div onclick="openToolModal('planner')" class="cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 rounded-2xl p-5 shadow-sm hover:shadow-md transition group">
+                    <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-calendar-days"></i>
+                    </div>
+                    <h3 class="font-extrabold text-slate-900 text-base group-hover:text-indigo-600 transition">Revision Planner</h3>
+                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">Generate a structured weekly timetable prioritizing Amber and Red topics ahead of exam day.</p>
+                </div>
+
+                <!-- Tool 5: Class Q&A Forum -->
+                <div onclick="navigateTo('forum')" class="cursor-pointer bg-white border border-slate-200 hover:border-emerald-500 rounded-2xl p-5 shadow-sm hover:shadow-md transition group">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition-transform">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </div>
+                    <h3 class="font-extrabold text-slate-900 text-base group-hover:text-emerald-600 transition">Class Q&amp;A Forum</h3>
+                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">Live student-teacher discussion room for homework clarifications, due dates, and study tips.</p>
+                </div>
+
+                <!-- Tool 6: 24/7 Support Desk -->
+                <div onclick="navigateTo('support')" class="cursor-pointer bg-white border border-slate-200 hover:border-rose-500 rounded-2xl p-5 shadow-sm hover:shadow-md transition group">
+                    <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-headset"></i>
+                    </div>
+                    <h3 class="font-extrabold text-slate-900 text-base group-hover:text-rose-600 transition">24/7 Support &amp; Helpdesk</h3>
+                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">Direct WhatsApp helpdesk, ICT admin contact (support@superstudenthub.portal.edu), and ticket submission.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MAIN VIEW 2: LIVE CLASS Q&A FORUM                         -->
+    <!-- ========================================================= -->
+    <section id="view-forum" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-4 flex items-center justify-between">
+            <button onclick="navigateTo('home')" class="text-xs font-bold text-blue-600 hover:underline flex items-center gap-1.5">
+                <i class="fa-solid fa-arrow-left"></i> Back to Revision &amp; PDF Hub
+            </button>
+            <span class="text-xs text-slate-500 font-medium">Synced with WhatsApp Study Groups</span>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm flex flex-col h-[620px]">
+            <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50 rounded-t-3xl">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-whatsapp-600 text-white flex items-center justify-center text-2xl shadow-sm">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+                            Main Academic Q&amp;A Forum
+                            <span class="bg-emerald-100 text-emerald-800 text-[11px] px-2 py-0.5 rounded-full font-bold">Live Group</span>
+                        </h2>
+                        <p class="text-xs text-slate-500">Ask questions regarding PDF homework, past papers, due dates &amp; mark schemes</p>
+                    </div>
+                </div>
+                <div class="text-xs text-slate-500 flex items-center gap-2 font-semibold">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="hidden sm:inline">32 Online</span>
+                </div>
+            </div>
+
+            <div id="chat-messages-container" class="flex-1 p-5 overflow-y-auto space-y-4 bg-slate-50/40">
+                <!-- Populated dynamically -->
+            </div>
+
+            <div class="p-4 border-t border-slate-200 bg-white rounded-b-3xl">
+                <form onsubmit="handleSendForumMessage(event)" class="flex items-center gap-2.5">
+                    <input type="text" id="forum-message-input" required
+                           placeholder="Type your academic question or helpful explanation..."
+                           class="flex-1 px-4 py-3 bg-slate-100 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                    <button type="submit" class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-md">
+                        <span>Send</span>
+                        <i class="fa-solid fa-paper-plane text-xs"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MAIN VIEW 3: 24/7 SUPPORT & HELPDESK                      -->
+    <!-- ========================================================= -->
+    <section id="view-support" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <div class="flex items-center justify-between">
+            <button onclick="navigateTo('home')" class="text-xs font-bold text-blue-600 hover:underline flex items-center gap-1.5">
+                <i class="fa-solid fa-arrow-left"></i> Back to Revision &amp; PDF Hub
+            </button>
+        </div>
+
+        <div class="text-center max-w-2xl mx-auto space-y-2">
+            <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-bold">24/7 Academic Desk</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950">How can we help you today?</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Need assistance with PDF downloads, Zaad/Edahab Premium Pass verification, or class WhatsApp links?</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            <!-- Left Info Cards -->
+            <div class="space-y-4">
+                <div class="p-5 bg-white border border-slate-200 rounded-2xl shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl mb-3">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-base">WhatsApp Support Desk</h3>
+                    <p class="text-xs text-slate-500 mt-1">Instant assistance for class broadcast links and Premium Pass activation (#9063643).</p>
+                    <a href="https://api.whatsapp.com/send?text=Hello%20Super%20Student%20HUB%20Support" target="_blank"
+                       class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 hover:underline">
+                        Message on WhatsApp <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                    </a>
+                </div>
+
+                <div class="p-5 bg-white border border-slate-200 rounded-2xl shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl mb-3">
+                        <i class="fa-solid fa-envelope"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-base">Academic ICT Admin</h3>
+                    <p class="text-xs text-slate-500 mt-1">Report missing exam papers, mark schemes, or teacher upload permissions.</p>
+                    <a href="mailto:support@superstudenthub.portal.edu" class="mt-3 block text-xs font-bold text-blue-600 hover:underline">
+                        support@superstudenthub.portal.edu
+                    </a>
+                </div>
+
+                <div class="p-5 bg-white border border-slate-200 rounded-2xl shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl mb-3">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-base">Helpdesk Hours</h3>
+                    <p class="text-xs text-slate-500 mt-1">Mon – Fri: 7:30 AM – 6:00 PM<br>Saturday: 9:00 AM – 2:00 PM</p>
+                </div>
+            </div>
+
+            <!-- Right Ticket Form -->
+            <div class="lg:col-span-2 bg-white p-6 sm:p-8 border border-slate-200 rounded-3xl shadow-sm">
+                <h3 class="text-xl font-extrabold text-slate-900 mb-1">Submit a Support Ticket</h3>
+                <p class="text-xs text-slate-500 mb-5">Our academic support team responds within 2 hours.</p>
+
+                <form onsubmit="handleSupportTicket(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+                            <input type="text" required placeholder="e.g. Amina Hassan" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Student / Teacher ID *</label>
+                            <input type="text" required placeholder="e.g. SSH-2026-104" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Category</label>
+                            <select class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
+                                <option>Zaad / Edahab (#9063643) or PayPal Pass</option>
+                                <option>PDF Download or Marking Scheme Request</option>
+                                <option>WhatsApp Study Group Sync</option>
+                                <option>Teacher Role Verification</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Year / Class</label>
+                            <select class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
+                                <option>Year 9</option>
+                                <option>Year 10</option>
+                                <option>Year 11</option>
+                                <option>Year 12</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Message *</label>
+                        <textarea rows="4" required placeholder="Describe your request or issue..." class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"></textarea>
+                    </div>
+
+                    <button type="submit" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-md transition">
+                        Submit Support Ticket
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- FOOTER (ICT Rescue 4-Column Structured Footer)            -->
+    <!-- ========================================================= -->
+    <footer class="bg-slate-950 text-slate-300 mt-12">
+        <!-- Tri-color top accent stripe -->
+        <div class="h-1.5 w-full bg-gradient-to-r from-emerald-500 via-blue-600 to-amber-400"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Col 1: Brand -->
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-blue-900/60 border border-amber-400/70 flex items-center justify-center text-amber-400 font-black text-sm">
+                            SSH
+                        </div>
+                        <div>
+                            <p class="font-extrabold text-white text-base">Super Student HUB</p>
+                            <p class="text-[11px] text-slate-400">Academic Revision &amp; Resource Portal</p>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Detailed notes, WhatsApp-synced homework PDFs, past papers, mark schemes, flashcards, and self-marking quizzes for Year 9 to Year 12 students and teachers.
+                    </p>
+                </div>
+
+                <!-- Col 2: Years & Subjects -->
+                <div class="space-y-2 text-xs">
+                    <h4 class="font-extrabold text-white uppercase tracking-wider text-xs mb-3">Years &amp; Subjects</h4>
+                    <ul class="space-y-1.5 text-slate-400">
+                        <li><button onclick="filterByYearAndScroll('Year 9')" class="hover:text-white transition">Year 9 · Foundation</button></li>
+                        <li><button onclick="filterByYearAndScroll('Year 10')" class="hover:text-white transition">Year 10 · IGCSE Core</button></li>
+                        <li><button onclick="filterByYearAndScroll('Year 11')" class="hover:text-white transition">Year 11 · IGCSE Final</button></li>
+                        <li><button onclick="filterByYearAndScroll('Year 12')" class="hover:text-white transition">Year 12 · IAS / A Level</button></li>
+                        <li><button onclick="scrollToSection('subjects-section')" class="hover:text-amber-400 transition font-semibold text-slate-300">All 9 Subjects →</button></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Revision Tools -->
+                <div class="space-y-2 text-xs">
+                    <h4 class="font-extrabold text-white uppercase tracking-wider text-xs mb-3">Revision &amp; Help</h4>
+                    <ul class="space-y-1.5 text-slate-400">
+                        <li><button onclick="openToolModal('quiz')" class="hover:text-white transition">Timed Mock Quiz</button></li>
+                        <li><button onclick="openToolModal('flashcards')" class="hover:text-white transition">Interactive Flashcards</button></li>
+                        <li><button onclick="openToolModal('checklist')" class="hover:text-white transition">Specification Checklist</button></li>
+                        <li><button onclick="navigateTo('forum')" class="hover:text-white transition">Class Q&amp;A Forum</button></li>
+                        <li><button onclick="navigateTo('support')" class="hover:text-white transition">24/7 Support Desk</button></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4: Contact & Premium Pass -->
+                <div class="space-y-3 text-xs">
+                    <h4 class="font-extrabold text-white uppercase tracking-wider text-xs">Get in Touch</h4>
+                    <a href="mailto:support@superstudenthub.portal.edu" class="flex items-center gap-2 text-slate-300 hover:text-amber-400 transition">
+                        <i class="fa-solid fa-envelope text-blue-400"></i>
+                        <span>support@superstudenthub.portal.edu</span>
+                    </a>
+                    <div class="flex items-center gap-2 text-slate-400">
+                        <i class="fa-solid fa-mobile-screen-button text-emerald-400"></i>
+                        <span>Zaad / Edahab Merchant: <strong class="text-white">9063643</strong></span>
+                    </div>
+                    <button onclick="openPaywallModal()" class="w-full py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition">
+                        Unlock Unlimited PDF Pass ($2.00)
+                    </button>
+                </div>
+            </div>
+
+            <div class="border-t border-slate-800 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-500">
+                <span>© 2026 Super Student HUB. All rights reserved.</span>
+                <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="text-slate-400 hover:text-white font-semibold">
+                    Back to top ↑
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 1: 2-FREE-DOWNLOAD QUOTA & PAYWALL GATEWAY          -->
+    <!-- ========================================================= -->
+    <div id="paywall-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
+            <div class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-950 text-white p-6 relative">
+                <button onclick="closePaywallModal()" class="absolute top-4 right-4 text-slate-300 hover:text-white bg-white/10 w-8 h-8 rounded-full flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+                <div class="w-12 h-12 rounded-2xl bg-amber-400/20 border border-amber-400/40 text-amber-300 flex items-center justify-center text-xl mb-3">
+                    <i class="fa-solid fa-crown"></i>
+                </div>
+                <h3 id="paywall-title" class="text-xl font-extrabold">Free Download Limit Reached</h3>
+                <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                    Students enjoy <strong>2 complimentary PDF downloads or WhatsApp shares</strong>. Unlock unlimited term access to all 9 subjects, exam papers, and mark schemes!
+                </p>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-start gap-3">
+                    <i class="fa-solid fa-bolt text-amber-600 text-base mt-0.5"></i>
+                    <div class="text-xs text-amber-950">
+                        <strong class="block font-extrabold">Instant Premium Pass — $2.00 / Term</strong>
+                        <span>Pay via Zaad / Edahab or PayPal below for immediate unlimited downloads.</span>
+                    </div>
+                </div>
+
+                <!-- Payment Method Tabs -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-2">Choose Payment Gateway</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" id="pay-tab-mobile" onclick="switchPaymentTab('mobile')"
+                                class="p-3 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-800 text-xs font-extrabold flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-mobile-screen-button"></i> Zaad / Edahab
+                        </button>
+                        <button type="button" id="pay-tab-paypal" onclick="switchPaymentTab('paypal')"
+                                class="p-3 rounded-xl border-2 border-slate-200 text-slate-700 text-xs font-extrabold flex items-center justify-center gap-2 transition">
+                            <i class="fa-brands fa-paypal text-blue-600"></i> PayPal Secure
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Zaad / Edahab Panel -->
+                <div id="pay-panel-mobile" class="space-y-3">
+                    <div class="bg-slate-100 border border-slate-200 rounded-xl p-3 text-xs space-y-1">
+                        <div class="flex justify-between items-center font-bold text-slate-800">
+                            <span>Merchant Number:</span>
+                            <span class="font-mono text-sm text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200">9063643</span>
+                        </div>
+                        <div class="flex justify-between text-slate-500">
+                            <span>Networks:</span>
+                            <span>Zaad (Telesom) / Edahab</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Your Sender Mobile Number *</label>
+                        <input type="text" id="pay-mobile-input" placeholder="e.g. 063 4XXXXXX"
+                               class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+                </div>
+
+                <!-- PayPal Panel -->
+                <div id="pay-panel-paypal" class="hidden space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">PayPal Email Address *</label>
+                        <input type="email" id="pay-paypal-input" placeholder="student@example.com"
+                               class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+                </div>
+
+                <div class="pt-2 flex items-center gap-2.5">
+                    <button type="button" onclick="closePaywallModal()" class="px-4 py-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                        Cancel
+                    </button>
+                    <button type="button" onclick="confirmPremiumUnlock()" class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-lock-open"></i> Verify &amp; Unlock Unlimited
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 2: TEACHER POST RESOURCE MODAL                      -->
+    <!-- ========================================================= -->
+    <div id="post-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col">
+            <div class="bg-slate-950 text-white p-5 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-sm sm:text-base">Post Homework, Exam Paper or Notes</h3>
+                        <p class="text-[11px] text-slate-400">Syncs directly to Super Student HUB &amp; WhatsApp feed</p>
+                    </div>
+                </div>
+                <button onclick="closePostModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <form onsubmit="handleTeacherPostSubmit(event)" class="p-5 sm:p-6 space-y-3.5 overflow-y-auto">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Resource Title *</label>
+                    <input type="text" id="post-title" required placeholder="e.g. IGCSE ICT Paper 2 Database Practical Task"
+                           class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Subject *</label>
+                        <select id="post-subject" required class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-xs sm:text-sm bg-white">
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="Physics">Physics</option>
+                            <option value="Chemistry">Chemistry</option>
+                            <option value="English Literature">English Literature</option>
+                            <option value="Biology">Biology</option>
+                            <option value="ICT">ICT</option>
+                            <option value="Geography">Geography</option>
+                            <option value="Business">Business</option>
+                            <option value="Islamiyat">Islamiyat</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Resource Type *</label>
+                        <select id="post-type" required class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-xs sm:text-sm bg-white">
+                            <option value="Homework">Homework</option>
+                            <option value="Assignment">Assignment</option>
+                            <option value="Exam Paper">Exam Paper</option>
+                            <option value="Marking Scheme">Marking Scheme</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Year / Class *</label>
+                        <select id="post-grade" required class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-xs sm:text-sm bg-white">
+                            <option value="Year 9">Year 9</option>
+                            <option value="Year 10">Year 10</option>
+                            <option value="Year 11">Year 11</option>
+                            <option value="Year 12">Year 12</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Due Date *</label>
+                        <input type="date" id="post-duedate" required class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-xs sm:text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Attach PDF File (Optional — auto-generates detailed PDF if blank)</label>
+                    <div class="relative border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl p-3.5 text-center bg-slate-50 cursor-pointer">
+                        <i class="fa-solid fa-file-pdf text-rose-500 text-xl mb-1"></i>
+                        <p id="post-file-label" class="text-xs text-slate-600 font-semibold">Click to select PDF document</p>
+                        <input type="file" accept=".pdf" onchange="handlePostFileChange(this)" class="absolute inset-0 opacity-0 cursor-pointer">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Linked YouTube Video Explanation (Optional)</label>
+                    <input type="url" id="post-video" placeholder="https://www.youtube.com/watch?v=..."
+                           class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs sm:text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Teacher Instructions *</label>
+                    <textarea id="post-desc" rows="2" required placeholder="Instructions, syllabus chapters, or submission guidelines..."
+                              class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs sm:text-sm"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closePostModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md flex items-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Publish Resource
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 3: INTERACTIVE REVISION TOOLS (Quiz, Cards, Check)  -->
+    <!-- ========================================================= -->
+    <div id="tool-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col">
+            <div class="bg-slate-950 text-white p-5 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span id="tool-modal-icon" class="w-9 h-9 rounded-xl bg-blue-600/30 text-amber-400 flex items-center justify-center text-base">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </span>
+                    <div>
+                        <h3 id="tool-modal-title" class="font-extrabold text-base">Interactive Revision Tool</h3>
+                        <p id="tool-modal-subtitle" class="text-[11px] text-slate-400">Super Student HUB Smart Study Engine</p>
+                    </div>
+                </div>
+                <button onclick="closeToolModal()" class="text-slate-400 hover:text-white w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="tool-modal-body" class="p-6 overflow-y-auto space-y-5">
+                <!-- Dynamic Tool Content -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 4: WHATSAPP SHARE MODAL                             -->
+    <!-- ========================================================= -->
+    <div id="share-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl relative">
+            <button onclick="closeShareModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+            <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3 text-3xl">
+                <i class="fa-brands fa-whatsapp"></i>
+            </div>
+            <h3 class="font-extrabold text-slate-900 text-base">Share via WhatsApp</h3>
+            <p id="share-modal-text" class="text-xs text-slate-500 mt-1 mb-4">Broadcast this resource directly to your class WhatsApp group.</p>
+            <a id="whatsapp-share-href" href="#" target="_blank" onclick="closeShareModal()"
+               class="block w-full py-3 rounded-xl bg-whatsapp-600 hover:bg-whatsapp-700 text-white font-bold text-xs shadow-md transition">
+                Open WhatsApp Broadcast →
+            </a>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 5: CUSTOM LOGO / EMBLEM MODAL                       -->
+    <!-- ========================================================= -->
+    <div id="logo-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4">
+            <button onclick="closeLogoModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+            <h3 class="text-lg font-extrabold text-slate-900">Customize Super Student HUB Logo</h3>
+            <p class="text-xs text-slate-500">Upload your custom logo image or restore the default gold &amp; royal-blue Super Student HUB emblem.</p>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Upload Image File</label>
+                <input type="file" accept="image/*" onchange="handleCustomLogoUpload(this)"
+                       class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                <button type="button" onclick="resetDefaultEmblem()" class="text-xs font-bold text-amber-700 hover:underline">
+                    Restore Gold SVG Emblem
+                </button>
+                <button type="button" onclick="closeLogoModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 6: STUDENT / TEACHER QUICK ACCOUNT MODAL            -->
+    <!-- ========================================================= -->
+    <div id="auth-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4">
+            <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+            <div class="w-11 h-11 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center text-lg font-extrabold">
+                <i class="fa-solid fa-id-card"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-extrabold text-slate-900">Super Student HUB Account</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Sign in to sync your progress across devices or unlock Teacher PDF publishing.</p>
+            </div>
+            <form onsubmit="handleQuickAuth(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
+                    <input type="text" id="auth-name" required placeholder="e.g. Mohamed Ali" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Role</label>
+                    <select id="auth-role" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs bg-white">
+                        <option value="student">Student (Year 9–12)</option>
+                        <option value="teacher">Teacher / Instructor</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md">
+                    Continue to Portal
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT APPLICATION LOGIC                              -->
+    <!-- ========================================================= -->
+    <script>
+        // 1. ALL 9 SUBJECTS METADATA & SYLLABUS TOPICS
+        const SUBJECTS_DATA = [
+            {
+                name: 'Mathematics',
+                code: 'MATH · 4MA1 / 9709',
+                color: '#2563eb',
+                badgeBg: 'bg-blue-50 text-blue-700 border-blue-200',
+                barColor: 'bg-blue-600',
+                icon: 'fa-square-root-variable',
+                summary: 'Algebra, Calculus, Trigonometry, Vectors & Statistics',
+                topics: ['Quadratic & Simultaneous Equations', 'Differentiation & Integration', 'Trigonometric Identities', 'Probability & Normal Distribution']
+            },
+            {
+                name: 'Physics',
+                code: 'PHYS · 4PH1 / 9702',
+                color: '#059669',
+                badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                barColor: 'bg-emerald-600',
+                icon: 'fa-atom',
+                summary: 'Forces & Motion, Electricity, Waves, Energy & Nuclear Physics',
+                topics: ['Newtonian Mechanics & Equilibrium', 'Electric Circuits & Resistance', 'Wave Properties & Optics', 'Radioactivity & Particle Physics']
+            },
+            {
+                name: 'Chemistry',
+                code: 'CHEM · 4CH1 / 9701',
+                color: '#d97706',
+                badgeBg: 'bg-amber-50 text-amber-800 border-amber-200',
+                barColor: 'bg-amber-500',
+                icon: 'fa-flask-vial',
+                summary: 'Atomic Structure, Bonding, Organic Chemistry & Energetics',
+                topics: ['Stoichiometry & Mole Calculations', 'Chemical Bonding & Structure', 'Organic Reaction Mechanisms', 'Acids, Bases & Electrolysis']
+            },
+            {
+                name: 'English Literature',
+                code: 'ENGL · 4ET1 / 9695',
+                color: '#7c3aed',
+                badgeBg: 'bg-purple-50 text-purple-700 border-purple-200',
+                barColor: 'bg-purple-600',
+                icon: 'fa-feather-pointed',
+                summary: 'Shakespeare Drama, Poetry Anthology, Prose & Unseen Texts',
+                topics: ['Shakespeare Critical Analysis', 'Modern & Heritage Poetry', '19th-Century Prose Themes', 'Unseen Literary Commentary']
+            },
+            {
+                name: 'Biology',
+                code: 'BIOL · 4BI1 / 9700',
+                color: '#16a34a',
+                badgeBg: 'bg-green-50 text-green-700 border-green-200',
+                barColor: 'bg-green-600',
+                icon: 'fa-dna',
+                summary: 'Cell Biology, Human Physiology, Genetics & Ecology',
+                topics: ['Cell Structure & Transport', 'Enzymes & Respiration', 'DNA, Inheritance & Evolution', 'Ecosystems & Human Impact']
+            },
+            {
+                name: 'ICT',
+                code: 'ICT · 4IT1 / XIT11',
+                color: '#0284c7',
+                badgeBg: 'bg-sky-50 text-sky-700 border-sky-200',
+                barColor: 'bg-sky-600',
+                icon: 'fa-laptop-code',
+                summary: 'Digital Devices, Networks, Databases, SQL & Web Authoring',
+                topics: ['Digital Devices & Connectivity', 'Operating Online & Cybersecurity', 'Relational Databases & SQL', 'HTML, CSS & Spreadsheets']
+            },
+            {
+                name: 'Geography',
+                code: 'GEOG · 4GE1 / 9696',
+                color: '#0d9488',
+                badgeBg: 'bg-teal-50 text-teal-700 border-teal-200',
+                barColor: 'bg-teal-600',
+                icon: 'fa-earth-africa',
+                summary: 'River & Coastal Environments, Urbanisation & Climate Change',
+                topics: ['Coastal & River Processes', 'Hazardous Environments', 'Urbanisation & Megacities', 'Globalisation & Development']
+            },
+            {
+                name: 'Business',
+                code: 'BUSI · 4BS1 / 9609',
+                color: '#e11d48',
+                badgeBg: 'bg-rose-50 text-rose-700 border-rose-200',
+                barColor: 'bg-rose-600',
+                icon: 'fa-chart-line',
+                summary: 'Marketing, Finance, Human Resources & Operations Management',
+                topics: ['Business Objectives & Enterprise', 'Marketing Mix & Market Research', 'Cash Flow & Break-Even Analysis', 'Operations & Quality Control']
+            },
+            {
+                name: 'Islamiyat',
+                code: 'ISLM · 2058 / 9488',
+                color: '#b45309',
+                badgeBg: 'bg-orange-50 text-orange-800 border-orange-200',
+                barColor: 'bg-orange-600',
+                icon: 'fa-mosque',
+                summary: 'Quranic Passages, Seerah of the Prophet (PBUH), Hadith & Fiqh',
+                topics: ['Major Themes of the Holy Quran', 'Life & Importance of Prophet Muhammad (PBUH)', 'Rightly Guided Caliphs', 'Hadith & Pillars of Islam']
+            }
+        ];
+
+        // 2. INITIAL ACADEMIC RESOURCES (Across All 9 Subjects & Years 9–12)
+        let resources = [
+            {
+                id: 'res-1',
+                title: 'Calculus III — Integration & Derivatives Revision Pack',
+                subject: 'Mathematics',
+                type: 'Homework',
+                grade: 'Year 12',
+                teacher: 'Dr. Sarah Jenkins',
+                teacherAvatar: 'https://placehold.co/80x80/1d4ed8/ffffff?text=SJ',
+                uploadDate: 'Nov 24, 2026',
+                dueDate: 'Dec 02, 2026',
+                fileName: 'Calculus_Homework_Set_4.pdf',
+                fileSize: '2.4 MB',
+                videoUrl: 'https://www.youtube.com/watch?v=WUvTyaaNkzM',
+                description: 'Complete all questions from Section 4.2. Show full step-by-step working for trigonometric substitution and definite integrals.',
+                likes: 34,
+                userLiked: false,
+                comments: [
+                    { author: 'Marcus Vance', role: 'Student', text: 'Should we sketch the area under the curve for Question 5?', time: '2h ago' },
+                    { author: 'Dr. Sarah Jenkins', role: 'Teacher', text: 'Yes Marcus, attach a labeled sketch to your final PDF scan.', time: '1h ago' }
+                ]
+            },
+            {
+                id: 'res-2',
+                title: 'IGCSE ICT Paper 1 & 2 Complete Revision Pack',
+                subject: 'ICT',
+                type: 'Exam Paper',
+                grade: 'Year 11',
+                teacher: 'Mr. Abdi Warsame',
+                teacherAvatar: 'https://placehold.co/80x80/0284c7/ffffff?text=AW',
+                uploadDate: 'Nov 25, 2026',
+                dueDate: 'Dec 05, 2026',
+                fileName: 'IGCSE_ICT_Revision_Pack.pdf',
+                fileSize: '3.1 MB',
+                videoUrl: 'https://www.youtube.com/watch?v=rfscVS0vtbw',
+                description: 'Includes theory exam questions on Digital Devices, Networks, and practical Database/SQL + HTML tasks with full mark scheme.',
+                likes: 49,
+                userLiked: true,
+                comments: [
+                    { author: 'Hodan Farah', role: 'Student', text: 'The SQL JOIN examples on page 4 helped me so much!', time: 'Yesterday' }
+                ]
+            },
+            {
+                id: 'res-3',
+                title: 'Newtonian Physics & Equilibrium Lab Assignment',
+                subject: 'Physics',
+                type: 'Assignment',
+                grade: 'Year 11',
+                teacher: 'Prof. Alan Turing',
+                teacherAvatar: 'https://placehold.co/80x80/059669/ffffff?text=AT',
+                uploadDate: 'Nov 23, 2026',
+                dueDate: 'Dec 04, 2026',
+                fileName: 'Physics_Lab_Report_Guidelines.pdf',
+                fileSize: '4.1 MB',
+                videoUrl: 'https://www.youtube.com/watch?v=kKKM8Y-u7ds',
+                description: 'Download the lab experimental dataset and complete the equilibrium vector diagrams and torque calculations.',
+                likes: 28,
+                userLiked: false,
+                comments: []
+            },
+            {
+                id: 'res-4',
+                title: 'Organic Chemistry Reactions & Mechanisms Worksheet',
+                subject: 'Chemistry',
+                type: 'Homework',
+                grade: 'Year 10',
+                teacher: 'Mrs. Emily Watson',
+                teacherAvatar: 'https://placehold.co/80x80/d97706/ffffff?text=EW',
+                uploadDate: 'Nov 26, 2026',
+                dueDate: 'Dec 03, 2026',
+                fileName: 'Organic_Chem_Worksheet_Y10.pdf',
+                fileSize: '1.8 MB',
+                videoUrl: 'https://www.youtube.com/watch?v=bka20Q2TN6M',
+                description: 'Shared in our class WhatsApp group today. Complete addition, substitution, and esterification mechanisms 1–10.',
+                likes: 21,
+                userLiked: false,
+                comments: []
+            },
+            {
+                id: 'res-5',
+                title: 'Cell Division, Mitosis & Genetics Marking Scheme',
+                subject: 'Biology',
+                type: 'Marking Scheme',
+                grade: 'Year 10',
+                teacher: 'Dr. Layla Osman',
+                teacherAvatar: 'https://placehold.co/80x80/16a34a/ffffff?text=LO',
+                uploadDate: 'Nov 27, 2026',
+                dueDate: 'Self-Check',
+                fileName: 'Biology_Genetics_Mark_Scheme.pdf',
+                fileSize: '1.5 MB',
+                videoUrl: 'https://www.youtube.com/watch?v=8m6hHRlKwxY',
+                description: 'Official examiner mark scheme for last week’s structured genetics and Punnett square test.',
+                likes: 31,
+                userLiked: false,
+                comments: []
+            },
+            {
+                id: 'res-6',
+                title: 'Shakespearean Essay & Critical Analysis Guide',
+                subject: 'English Literature',
+                type: 'Assignment',
+                grade: 'Year 12',
+                teacher: 'Mr. David Miller',
+                teacherAvatar: 'https://placehold.co/80x80/7c3aed/ffffff?text=DM',
+                uploadDate: 'Nov 21, 2026',
+                dueDate: 'Dec 08, 2026',
+                fileName: 'Hamlet_Essay_Prompt_2026.pdf',
+                fileSize: '950 KB',
+                videoUrl: 'https://www.youtube.com/watch?v=t0CqUTVx_Wo',
+                description: 'Write a 1,200-word critical essay analyzing dramatic irony and appearance vs. reality in Act III.',
+                likes: 19,
+                userLiked: false,
+                comments: []
+            },
+            {
+                id: 'res-7',
+                title: 'Coastal Landforms & River Basin Management Notes',
+                subject: 'Geography',
+                type: 'Homework',
+                grade: 'Year 9',
+                teacher: 'Ms. Nadia Yusuf',
+                teacherAvatar: 'https://placehold.co/80x80/0d9488/ffffff?text=NY',
+                uploadDate: 'Nov 25, 2026',
+                dueDate: 'Dec 01, 2026',
+                fileName: 'Geography_Coastal_Case_Studies.pdf',
+                fileSize: '2.7 MB',
+                videoUrl: '',
+                description: 'Annotated diagrams of headlands, bays, longshore drift, and flood prevention case studies.',
+                likes: 17,
+                userLiked: false,
+                comments: []
+            },
+            {
+                id: 'res-8',
+                title: 'Break-Even Analysis & Cash Flow Forecasting Paper',
+                subject: 'Business',
+                type: 'Exam Paper',
+                grade: 'Year 11',
+                teacher: 'Mr. Khalid Jama',
+                teacherAvatar: 'https://placehold.co/80x80/e11d48/ffffff?text=KJ',
+                uploadDate: 'Nov 26, 2026',
+                dueDate: 'Dec 06, 2026',
+                fileName: 'Business_Finance_Mock_Paper.pdf',
+                fileSize: '2.0 MB',
+                videoUrl: '',
+                description: 'Practice structured data-response questions on contribution, margin of safety, and working capital.',
+                likes: 23,
+                userLiked: false,
+                comments: []
+            },
+            {
+                id: 'res-9',
+                title: 'Major Themes of the Holy Quran & Seerah Revision',
+                subject: 'Islamiyat',
+                type: 'Homework',
+                grade: 'Year 10',
+                teacher: 'Ustadh Ibrahim Nur',
+                teacherAvatar: 'https://placehold.co/80x80/b45309/ffffff?text=IN',
+                uploadDate: 'Nov 27, 2026',
+                dueDate: 'Dec 04, 2026',
+                fileName: 'Islamiyat_Paper1_Revision_Notes.pdf',
+                fileSize: '1.9 MB',
+                videoUrl: '',
+                description: 'Comprehensive passage-by-passage commentary on Allah in Himself, Allah’s relationship with the created world, and Messengers.',
+                likes: 42,
+                userLiked: false,
+                comments: []
+            }
+        ];
+
+        // 3. QUIZ & FLASHCARD BANKS ACROSS SUBJECTS
+        const QUIZ_QUESTIONS = [
+            {
+                subject: 'ICT',
+                q: 'Which SQL clause is used to filter rows returned by a SELECT query based on a condition?',
+                options: ['ORDER BY', 'WHERE', 'GROUP BY', 'JOIN'],
+                answer: 1,
+                explanation: 'The WHERE clause filters records before any grouping or sorting occurs.'
+            },
+            {
+                subject: 'Mathematics',
+                q: 'What is the derivative of f(x) = 3x⁴ − 5x + 7 with respect to x?',
+                options: ['12x³ − 5', '12x⁴ − 5', '3x³ − 5x', '12x³ + 7'],
+                answer: 0,
+                explanation: 'Using the power rule d/dx(xⁿ) = nxⁿ⁻¹, 3(4x³) − 5(1) + 0 = 12x³ − 5.'
+            },
+            {
+                subject: 'Physics',
+                q: 'A 20 N force acts perpendicularly at a distance of 0.4 m from a pivot. What is the moment of the force?',
+                options: ['50 Nm', '8 Nm', '20.4 Nm', '4 Nm'],
+                answer: 1,
+                explanation: 'Moment = Force × perpendicular distance = 20 N × 0.4 m = 8 Nm.'
+            },
+            {
+                subject: 'Chemistry',
+                q: 'Which type of bonding occurs between magnesium and oxygen in magnesium oxide (MgO)?',
+                options: ['Covalent bonding', 'Metallic bonding', 'Ionic bonding', 'Hydrogen bonding'],
+                answer: 2,
+                explanation: 'Magnesium (metal) transfers two electrons to oxygen (non-metal), forming oppositely charged ions.'
+            },
+            {
+                subject: 'Biology',
+                q: 'Which organelle is the primary site of aerobic respiration in eukaryotic cells?',
+                options: ['Ribosome', 'Mitochondrion', 'Chloroplast', 'Golgi apparatus'],
+                answer: 1,
+                explanation: 'Mitochondria generate ATP via aerobic cellular respiration.'
+            },
+            {
+                subject: 'Business',
+                q: 'How is the Break-Even Output calculated?',
+                options: [
+                    'Total Revenue ÷ Variable Cost',
+                    'Fixed Costs ÷ (Selling Price per unit − Variable Cost per unit)',
+                    'Variable Costs ÷ Fixed Costs',
+                    'Gross Profit − Expenses'
+                ],
+                answer: 1,
+                explanation: 'Break-even output equals Total Fixed Costs divided by Contribution per unit.'
+            },
+            {
+                subject: 'Islamiyat',
+                q: 'Which Surah is known as Ayatul Kursi (The Verse of the Throne) found in verse 255?',
+                options: ['Surah Al-Fatihah', 'Surah Al-Baqarah', 'Surah Al-Ikhlas', 'Surah Al-Alaq'],
+                answer: 1,
+                explanation: 'Ayatul Kursi is Surah Al-Baqarah (2:255), highlighting Allah’s absolute sovereignty and knowledge.'
+            }
+        ];
+
+        const FLASHCARDS_BANK = [
+            { subject: 'ICT', front: 'Primary Key vs Foreign Key', back: 'A Primary Key uniquely identifies each record in a table. A Foreign Key links to the Primary Key of another table to form a relationship.' },
+            { subject: 'Mathematics', front: 'Quadratic Formula', back: 'x = [ -b ± √(b² - 4ac) ] / 2a, used to find roots of ax² + bx + c = 0.' },
+            { subject: 'Physics', front: 'Newton’s Second Law of Motion', back: 'Resultant Force = mass × acceleration (F = ma). Acceleration is directly proportional to net force.' },
+            { subject: 'Chemistry', front: 'Isotopes', back: 'Atoms of the same element with the same number of protons but different numbers of neutrons.' },
+            { subject: 'Biology', front: 'Osmosis', back: 'Net movement of water molecules from a region of higher water potential to lower water potential across a partially permeable membrane.' },
+            { subject: 'English Literature', front: 'Dramatic Irony', back: 'When the audience knows crucial facts or events that the characters on stage do not yet know.' },
+            { subject: 'Geography', front: 'Longshore Drift', back: 'Zig-zag movement of sediment along a coastline driven by prevailing wind waves approaching at an angle.' },
+            { subject: 'Business', front: 'Working Capital', back: 'Current Assets − Current Liabilities. Measures liquidity available for day-to-day operations.' },
+            { subject: 'Islamiyat', front: 'Hadith-e-Qudsi vs Hadith-e-Nabawi', back: 'Hadith-e-Qudsi conveys meaning directly from Allah in the Prophet’s words; Hadith-e-Nabawi reflects the Prophet’s own sayings and actions.' }
+        ];
+
+        // 4. FORUM MESSAGES
+        let forumMessages = [
+            {
+                id: 'f1',
+                sender: 'Dr. Sarah Jenkins',
+                role: 'Teacher',
+                avatar: 'https://placehold.co/80x80/1d4ed8/ffffff?text=SJ',
+                text: 'Welcome to Super Student HUB! I have synced the Calculus III PDF and video explanation to our Resource Hub and WhatsApp group.',
+                time: '09:10 AM'
+            },
+            {
+                id: 'f2',
+                sender: 'Mr. Abdi Warsame',
+                role: 'Teacher',
+                avatar: 'https://placehold.co/80x80/0284c7/ffffff?text=AW',
+                text: 'Year 11 ICT students: Please download the IGCSE ICT Paper 1 & 2 Revision Pack before Thursday’s mock session.',
+                time: '10:05 AM'
+            },
+            {
+                id: 'f3',
+                sender: 'Hodan Farah',
+                role: 'Student',
+                avatar: 'https://placehold.co/80x80/059669/ffffff?text=HF',
+                text: 'Thank you teachers! The multi-page PDF downloads are crystal clear.',
+                time: '10:18 AM'
+            }
+        ];
+
+        // 5. STATE VARIABLES (Role, Quota, Confidence Ratings)
+        let currentRole = 'student';
+        let freeDownloadsUsed = 0;
+        const MAX_FREE_DOWNLOADS = 2;
+        let isUnlimitedUnlocked = false;
+        let pendingProtectedAction = null;
+        let selectedPostFileName = '';
+        let selectedPostFileData = null;
+
+        // Confidence state stored in localStorage ('red' | 'amber' | 'green')
+        let topicConfidence = JSON.parse(localStorage.getItem('ssh_topic_confidence') || '{}');
+
+        // =========================================================
+        // INITIALIZATION
+        // =========================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            populateNavSubjects();
+            renderSubjectCards();
+            renderResources();
+            renderForumMessages();
+            updateQuotaUI();
+        });
+
+        function populateNavSubjects() {
+            const container = document.getElementById('nav-subjects-list');
+            container.innerHTML = SUBJECTS_DATA.map(sub => `
+                <button type="button" onclick="selectSubjectFromMap('${sub.name}')"
+                        class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50 flex items-center justify-between text-slate-700">
+                    <span class="flex items-center gap-2">
+                        <i class="fa-solid ${sub.icon} w-4 text-center" style="color: ${sub.color}"></i>
+                        <span>${sub.name}</span>
+                    </span>
+                    <span class="text-[10px] text-slate-400 font-bold">Filter →</span>
+                </button>
+            `).join('');
+        }
+
+        // =========================================================
+        // NAVIGATION & ROLE SWITCHING
+        // =========================================================
+        function navigateTo(view) {
+            ['home', 'forum', 'support'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+                const navBtn = document.getElementById(`nav-link-${v}`);
+                if (navBtn) {
+                    navBtn.className = v === view
+                        ? 'px-3 py-1.5 rounded-lg bg-blue-600 text-white transition flex items-center gap-1.5'
+                        : 'px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-200/70 transition flex items-center gap-1.5';
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function scrollToSection(id) {
+            navigateTo('home');
+            setTimeout(() => {
+                const el = document.getElementById(id);
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 60);
+        }
+
+        function toggleMobileDrawer() {
+            document.getElementById('mobile-drawer').classList.toggle('hidden');
+        }
+
+        function toggleYearPicker() {
+            document.getElementById('hero-year-picker').classList.toggle('hidden');
+        }
+
+        function setRole(role) {
+            currentRole = role;
+            const sBtn = document.getElementById('role-btn-student');
+            const tBtn = document.getElementById('role-btn-teacher');
+            const authBtn = document.getElementById('header-auth-btn');
+            const postBtn = document.getElementById('header-post-btn');
+            const hubUploadCta = document.getElementById('hub-upload-cta');
+            const heroStatus = document.getElementById('hero-status-text');
+            const hubPill = document.getElementById('hub-mode-pill');
+
+            if (role === 'teacher') {
+                tBtn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition-all flex items-center gap-1.5';
+                sBtn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-900 transition-all flex items-center gap-1.5';
+                authBtn.classList.add('hidden');
+                postBtn.classList.remove('hidden');
+                postBtn.classList.add('inline-flex');
+                hubUploadCta.classList.remove('hidden');
+                hubUploadCta.classList.add('inline-flex');
+                heroStatus.innerHTML = '<strong>Teacher Mode:</strong> Unlimited PDF uploads, WhatsApp resource publishing &amp; unrestricted downloads.';
+                hubPill.innerHTML = '<i class="fa-solid fa-chalkboard-user text-emerald-300"></i> Teacher Mode · Unlimited Uploads &amp; Downloads Active';
+                showToast('Switched to Teacher Mode — Unlimited uploads & downloads enabled.', 'success');
+            } else {
+                sBtn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition-all flex items-center gap-1.5';
+                tBtn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-900 transition-all flex items-center gap-1.5';
+                authBtn.classList.remove('hidden');
+                postBtn.classList.add('hidden');
+                postBtn.classList.remove('inline-flex');
+                hubUploadCta.classList.add('hidden');
+                hubUploadCta.classList.remove('inline-flex');
+                heroStatus.innerHTML = '<strong>Student Mode:</strong> Free notes, flashcards &amp; quizzes + <strong>2 free PDF downloads</strong>.';
+                hubPill.innerHTML = '<i class="fa-solid fa-user-graduate"></i> Student Mode · 2 Free PDF Downloads Included';
+                showToast('Switched to Student Mode.', 'info');
+            }
+            updateQuotaUI();
+        }
+
+        function toggleQuickRole() {
+            setRole(currentRole === 'student' ? 'teacher' : 'student');
+        }
+
+        // =========================================================
+        // 2-FREE-DOWNLOAD QUOTA & PAYWALL GATEWAY
+        // =========================================================
+        function updateQuotaUI() {
+            const badgeText = document.getElementById('quota-count-text');
+            const mobText = document.getElementById('mobile-quota-text');
+            const badgeEl = document.getElementById('quota-badge');
+
+            if (currentRole === 'teacher' || isUnlimitedUnlocked) {
+                if (badgeText) badgeText.textContent = 'Unlimited';
+                if (mobText) mobText.textContent = 'Unlimited';
+                if (badgeEl) {
+                    badgeEl.className = 'cursor-pointer hidden lg:flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-1.5 rounded-xl text-xs font-bold transition';
+                }
+            } else {
+                const left = Math.max(0, MAX_FREE_DOWNLOADS - freeDownloadsUsed);
+                if (badgeText) badgeText.textContent = `${left}/${MAX_FREE_DOWNLOADS}`;
+                if (mobText) mobText.textContent = `${left}/${MAX_FREE_DOWNLOADS}`;
+            }
+        }
+
+        function runWithQuotaGuard(actionFn) {
+            if (currentRole === 'teacher' || isUnlimitedUnlocked) {
+                actionFn();
+                return;
+            }
+
+            if (freeDownloadsUsed < MAX_FREE_DOWNLOADS) {
+                freeDownloadsUsed++;
+                updateQuotaUI();
+                const left = MAX_FREE_DOWNLOADS - freeDownloadsUsed;
+                showToast(`Complimentary download used (${freeDownloadsUsed}/${MAX_FREE_DOWNLOADS}). ${left} free download left.`, 'info');
+                actionFn();
+            } else {
+                pendingProtectedAction = actionFn;
+                openPaywallModal();
+            }
+        }
+
+        function openPaywallModal() {
+            document.getElementById('paywall-modal').classList.remove('hidden');
+        }
+
+        function closePaywallModal() {
+            document.getElementById('paywall-modal').classList.add('hidden');
+        }
+
+        function switchPaymentTab(tab) {
+            const mBtn = document.getElementById('pay-tab-mobile');
+            const pBtn = document.getElementById('pay-tab-paypal');
+            const mPanel = document.getElementById('pay-panel-mobile');
+            const pPanel = document.getElementById('pay-panel-paypal');
+
+            if (tab === 'mobile') {
+                mBtn.className = 'p-3 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-800 text-xs font-extrabold flex items-center justify-center gap-2 transition';
+                pBtn.className = 'p-3 rounded-xl border-2 border-slate-200 text-slate-700 text-xs font-extrabold flex items-center justify-center gap-2 transition';
+                mPanel.classList.remove('hidden');
+                pPanel.classList.add('hidden');
+            } else {
+                pBtn.className = 'p-3 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-800 text-xs font-extrabold flex items-center justify-center gap-2 transition';
+                mBtn.className = 'p-3 rounded-xl border-2 border-slate-200 text-slate-700 text-xs font-extrabold flex items-center justify-center gap-2 transition';
+                pPanel.classList.remove('hidden');
+                mPanel.classList.add('hidden');
+            }
+        }
+
+        function confirmPremiumUnlock() {
+            const mobileVal = document.getElementById('pay-mobile-input').value.trim();
+            const paypalVal = document.getElementById('pay-paypal-input').value.trim();
+            if (!mobileVal && !paypalVal) {
+                showToast('Please enter your Zaad/Edahab number or PayPal email to verify.', 'error');
+                return;
+            }
+
+            isUnlimitedUnlocked = true;
+            closePaywallModal();
+            updateQuotaUI();
+            showToast('Premium Pass verified! Unlimited PDF downloads & shares unlocked.', 'success');
+
+            if (pendingProtectedAction) {
+                const fn = pendingProtectedAction;
+                pendingProtectedAction = null;
+                fn();
+            }
+        }
+
+        // =========================================================
+        // ALL 9 SUBJECTS CARDS & PROGRESS METERS
+        // =========================================================
+        function getSubjectSecureCount(subjectName) {
+            const sub = SUBJECTS_DATA.find(s => s.name === subjectName);
+            if (!sub) return { secure: 0, total: 4, pct: 0 };
+            let secure = 0;
+            sub.topics.forEach((_, idx) => {
+                const key = `${subjectName}__${idx}`;
+                if (topicConfidence[key] === 'green') secure++;
+            });
+            const pct = Math.round((secure / sub.topics.length) * 100);
+            return { secure, total: sub.topics.length, pct };
+        }
+
+        function renderSubjectCards() {
+            const grid = document.getElementById('subjects-grid');
+            grid.innerHTML = SUBJECTS_DATA.map(sub => {
+                const stats = getSubjectSecureCount(sub.name);
+                const docCount = resources.filter(r => r.subject === sub.name).length;
+
+                return `
+                    <div class="bg-white border border-slate-200 hover:border-blue-500 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-1 rounded-lg border text-[11px] font-extrabold ${sub.badgeBg}">
+                                    ${sub.code}
+                                </span>
+                                <span class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">
+                                    ${docCount} PDF${docCount === 1 ? '' : 's'}
+                                </span>
+                            </div>
+
+                            <div class="flex items-center gap-3 pt-1">
+                                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0 shadow-sm" style="background:${sub.color}">
+                                    <i class="fa-solid ${sub.icon}"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-extrabold text-slate-950 text-base">${sub.name}</h3>
+                                    <p class="text-xs text-slate-500 line-clamp-1">${sub.summary}</p>
+                                </div>
+                            </div>
+
+                            <!-- Progress Bar Meter -->
+                            <div class="pt-1">
+                                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full ${sub.barColor} transition-all duration-300" style="width: ${stats.pct}%"></div>
+                                </div>
+                                <div class="flex items-center justify-between text-[11px] text-slate-500 mt-1.5 font-semibold">
+                                    <span>${stats.secure} of ${stats.total} topics secure</span>
+                                    <span>${stats.pct}%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
+                            <button onclick="selectSubjectFromMap('${sub.name}')"
+                                    class="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                                View PDFs
+                            </button>
+                            <button onclick="openToolModal('flashcards', '${sub.name}')"
+                                    class="py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition">
+                                Cards &amp; Quiz
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectSubjectFromMap(subjectName) {
+            document.getElementById('filter-subject').value = subjectName;
+            renderResources();
+            scrollToSection('resource-hub-section');
+            showToast(`Showing resources for ${subjectName}`, 'info');
+        }
+
+        function filterByYearAndScroll(yearLabel) {
+            document.getElementById('filter-grade').value = yearLabel;
+            renderResources();
+            scrollToSection('resource-hub-section');
+            showToast(`Filtered by ${yearLabel}`, 'info');
+        }
+
+        function handleGlobalSearch(query) {
+            document.getElementById('hub-search-input').value = query;
+            renderResources();
+        }
+
+        function resetHubFilters() {
+            document.getElementById('hub-search-input').value = '';
+            document.getElementById('global-search').value = '';
+            document.getElementById('filter-subject').value = 'all';
+            document.getElementById('filter-type').value = 'all';
+            document.getElementById('filter-grade').value = 'all';
+            renderResources();
+        }
+
+        // =========================================================
+        // ACADEMIC RESOURCE & PDF HUB RENDERING + JSPDF GENERATOR
+        // =========================================================
+        function renderResources() {
+            const grid = document.getElementById('resource-grid');
+            const emptyEl = document.getElementById('resource-empty-state');
+            const query = document.getElementById('hub-search-input').value.toLowerCase().trim();
+            const subject = document.getElementById('filter-subject').value;
+            const type = document.getElementById('filter-type').value;
+            const grade = document.getElementById('filter-grade').value;
+
+            const filtered = resources.filter(res => {
+                const matchQuery = !query ||
+                    res.title.toLowerCase().includes(query) ||
+                    res.subject.toLowerCase().includes(query) ||
+                    res.teacher.toLowerCase().includes(query) ||
+                    res.description.toLowerCase().includes(query);
+                const matchSub = subject === 'all' || res.subject === subject;
+                const matchType = type === 'all' || res.type === type;
+                const matchGrade = grade === 'all' || res.grade === grade;
+                return matchQuery && matchSub && matchType && matchGrade;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            grid.innerHTML = filtered.map(res => {
+                const typeBadgeClass =
+                    res.type === 'Homework' ? 'bg-amber-100 text-amber-900' :
+                    res.type === 'Exam Paper' ? 'bg-rose-100 text-rose-800' :
+                    res.type === 'Marking Scheme' ? 'bg-emerald-100 text-emerald-800' :
+                    'bg-blue-100 text-blue-800';
+
+                return `
+                <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between overflow-hidden">
+                    <div class="p-5 space-y-3.5">
+                        <!-- Top Pills -->
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${typeBadgeClass}">
+                                ${res.type}
+                            </span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">${res.subject}</span>
+                                <span class="text-[11px] font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">${res.grade}</span>
+                            </div>
+                        </div>
+
+                        <!-- Title -->
+                        <h3 class="font-extrabold text-slate-950 text-base leading-snug line-clamp-2">${res.title}</h3>
+
+                        <!-- Teacher Metadata -->
+                        <div class="flex items-center gap-2.5">
+                            <img src="${res.teacherAvatar}" alt="${res.teacher}" class="w-8 h-8 rounded-full object-cover border border-slate-200">
+                            <div>
+                                <p class="text-xs font-bold text-slate-800 leading-none">${res.teacher}</p>
+                                <p class="text-[11px] text-slate-400 mt-1">Posted ${res.uploadDate}</p>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <p class="text-xs text-slate-600 leading-relaxed line-clamp-2">${res.description}</p>
+
+                        <!-- PDF Attachment Box -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5 overflow-hidden">
+                                <div class="w-9 h-9 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 text-base">
+                                    <i class="fa-solid fa-file-pdf"></i>
+                                </div>
+                                <div class="truncate">
+                                    <p class="text-xs font-bold text-slate-800 truncate">${res.fileName}</p>
+                                    <p class="text-[10px] text-slate-400">${res.fileSize} · Multi-Page PDF</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="triggerProtectedDownload('${res.title.replace(/'/g, "\\'")}', '${res.fileName.replace(/'/g, "\\'")}')"
+                                    class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-download"></i>
+                                <span>PDF</span>
+                            </button>
+                        </div>
+
+                        <!-- Linked YouTube Video Explanation -->
+                        ${res.videoUrl ? `
+                            <a href="${res.videoUrl}" target="_blank"
+                               class="flex items-center justify-between bg-rose-50 hover:bg-rose-100 border border-rose-200/80 rounded-xl p-2.5 text-xs transition">
+                                <span class="flex items-center gap-2 font-bold text-rose-900">
+                                    <i class="fa-brands fa-youtube text-rose-600 text-base"></i>
+                                    <span>Watch Video Explanation</span>
+                                </span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-rose-600"></i>
+                            </a>
+                        ` : ''}
+
+                        <!-- Due Date Footer -->
+                        <div class="flex items-center justify-between text-xs pt-1">
+                            <span class="text-slate-400 font-medium"><i class="fa-regular fa-clock mr-1"></i>Due Date:</span>
+                            <span class="font-bold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-md border border-rose-100">${res.dueDate}</span>
+                        </div>
+                    </div>
+
+                    <!-- Card Action Bar -->
+                    <div class="border-t border-slate-100 bg-slate-50/70 px-5 py-3 flex items-center justify-between text-xs">
+                        <button type="button" onclick="toggleResourceLike('${res.id}')"
+                                class="flex items-center gap-1.5 ${res.userLiked ? 'text-rose-600 font-extrabold' : 'text-slate-500 hover:text-slate-800 font-semibold'}">
+                            <i class="fa-${res.userLiked ? 'solid' : 'regular'} fa-heart"></i>
+                            <span>${res.likes}</span>
+                        </button>
+
+                        <button type="button" onclick="toggleResourceComments('${res.id}')"
+                                class="flex items-center gap-1.5 text-slate-600 hover:text-blue-600 font-semibold">
+                            <i class="fa-regular fa-comment"></i>
+                            <span>Comments (${res.comments.length})</span>
+                        </button>
+
+                        <button type="button" onclick="triggerProtectedShare('${res.title.replace(/'/g, "\\'")}')"
+                                class="flex items-center gap-1.5 text-emerald-700 hover:text-emerald-800 font-bold">
+                            <i class="fa-brands fa-whatsapp text-sm"></i>
+                            <span>Share</span>
+                        </button>
+                    </div>
+
+                    <!-- Expandable Comments Drawer -->
+                    <div id="res-comments-${res.id}" class="hidden border-t border-slate-200 bg-slate-50 p-4 space-y-3">
+                        <div class="space-y-2 max-h-36 overflow-y-auto">
+                            ${res.comments.length === 0 ? '<p class="text-[11px] text-slate-400 italic">No comments yet. Ask a question below!</p>' : ''}
+                            ${res.comments.map(c => `
+                                <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-xs">
+                                    <div class="flex justify-between font-bold">
+                                        <span class="${c.role === 'Teacher' ? 'text-emerald-700' : 'text-slate-800'}">${c.author} (${c.role})</span>
+                                        <span class="text-[10px] text-slate-400 font-normal">${c.time}</span>
+                                    </div>
+                                    <p class="text-slate-600 mt-0.5">${c.text}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <form onsubmit="submitResourceComment(event, '${res.id}')" class="flex gap-2">
+                            <input type="text" id="res-comment-input-${res.id}" required placeholder="Write a comment..."
+                                   class="flex-1 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-blue-600">
+                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold">Post</button>
+                        </form>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        function toggleResourceLike(id) {
+            const item = resources.find(r => r.id === id);
+            if (!item) return;
+            item.userLiked = !item.userLiked;
+            item.likes += item.userLiked ? 1 : -1;
+            renderResources();
+        }
+
+        function toggleResourceComments(id) {
+            document.getElementById(`res-comments-${id}`).classList.toggle('hidden');
+        }
+
+        function submitResourceComment(e, id) {
+            e.preventDefault();
+            const input = document.getElementById(`res-comment-input-${id}`);
+            const text = input.value.trim();
+            if (!text) return;
+            const item = resources.find(r => r.id === id);
+            if (item) {
+                item.comments.push({
+                    author: currentRole === 'teacher' ? 'Teacher (You)' : 'Student (You)',
+                    role: currentRole === 'teacher' ? 'Teacher' : 'Student',
+                    text,
+                    time: 'Just now'
+                });
+                renderResources();
+                document.getElementById(`res-comments-${id}`).classList.remove('hidden');
+                showToast('Comment added.', 'success');
+            }
+        }
+
+        function triggerProtectedDownload(title, fileName) {
+            runWithQuotaGuard(() => generateDetailedPDF(title, fileName));
+        }
+
+        function triggerProtectedShare(title) {
+            runWithQuotaGuard(() => {
+                const msg = encodeURIComponent(`Check out this study resource on Super Student HUB: "${title}"`);
+                document.getElementById('whatsapp-share-href').href = `https://api.whatsapp.com/send?text=${msg}`;
+                document.getElementById('share-modal-text').textContent = `Share "${title}" directly with your WhatsApp study group.`;
+                document.getElementById('share-modal').classList.remove('hidden');
+            });
+        }
+
+        function closeShareModal() {
+            document.getElementById('share-modal').classList.add('hidden');
+        }
+
+        async function generateDetailedPDF(title, fileName) {
+            showToast(`Generating multi-page PDF: ${fileName}...`, 'info');
+            try {
+                const res = resources.find(r => r.title === title || r.fileName === fileName);
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+
+                // Header Banner
+                doc.setFillColor(15, 23, 42);
+                doc.rect(0, 0, 210, 26, 'F');
+                doc.setTextColor(250, 204, 21);
+                doc.setFont('Helvetica', 'bold');
+                doc.setFontSize(14);
+                doc.text('SUPER STUDENT HUB — ACADEMIC REVISION & RESOURCE PORTAL', 14, 16);
+
+                // Title & Metadata
+                doc.setTextColor(15, 23, 42);
+                doc.setFontSize(15);
+                const titleLines = doc.splitTextToSize(res ? res.title : title, 180);
+                doc.text(titleLines, 14, 38);
+
+                doc.setFontSize(10);
+                doc.setFont('Helvetica', 'normal');
+                doc.setTextColor(71, 85, 105);
+                doc.text(`Subject: ${res ? res.subject : 'Academic Core'}   |   Class: ${res ? res.grade : 'Year 9–12'}   |   Type: ${res ? res.type : 'Study Pack'}`, 14, 52);
+                doc.text(`Instructor: ${res ? res.teacher : 'Super Student HUB Faculty'}   |   Due Date: ${res ? res.dueDate : 'Upcoming'}`, 14, 59);
+
+                doc.setDrawColor(203, 213, 225);
+                doc.line(14, 65, 196, 65);
+
+                // Instructions
+                doc.setFont('Helvetica', 'bold');
+                doc.setFontSize(12);
+                doc.setTextColor(15, 23, 42);
+                doc.text('1. Instructor Guidance & Syllabus Objectives', 14, 75);
+
+                doc.setFont('Helvetica', 'normal');
+                doc.setFontSize(10);
+                doc.setTextColor(51, 65, 85);
+                const descLines = doc.splitTextToSize(res ? res.description : 'Complete all structured exam questions and verify your answers against the mark scheme.', 180);
+                doc.text(descLines, 14, 83);
+
+                // Structured Questions
+                let y = 83 + (descLines.length * 6) + 12;
+                doc.setFont('Helvetica', 'bold');
+                doc.setFontSize(12);
+                doc.setTextColor(15, 23, 42);
+                doc.text('2. Exam-Style Questions & Structured Practice', 14, y);
+                y += 9;
+
+                const samplePrompts = [
+                    'Question 1 (4 marks): Define the core concepts covered in this unit and illustrate with a clear, real-world academic example.',
+                    'Question 2 (6 marks): Show full step-by-step analytical working to solve the primary problem set given in class.',
+                    'Question 3 (6 marks): Compare and contrast two methodologies from this syllabus topic, stating advantages and limitations.',
+                    'Question 4 (8 marks): Extended Response — Evaluate the impact and practical applications using precise subject terminology.'
+                ];
+
+                samplePrompts.forEach(prompt => {
+                    doc.setFont('Helvetica', 'normal');
+                    doc.setFontSize(10);
+                    const lines = doc.splitTextToSize(prompt, 178);
+                    doc.text(lines, 16, y);
+                    y += (lines.length * 6) + 8;
+                });
+
+                // Footer
+                doc.setFontSize(8);
+                doc.setTextColor(148, 163, 184);
+                doc.text('Generated by Super Student HUB · WhatsApp Learning & Academic Revision Portal', 14, 288);
+
+                // If teacher uploaded a real PDF file, merge it!
+                if (res && res.fileData) {
+                    const existingBytes = await fetch(res.fileData).then(r => r.arrayBuffer());
+                    const mergedDoc = await PDFLib.PDFDocument.create();
+                    const coverDoc = await PDFLib.PDFDocument.load(doc.output('arraybuffer'));
+                    const uploadedDoc = await PDFLib.PDFDocument.load(existingBytes);
+
+                    const p1 = await mergedDoc.copyPages(coverDoc, coverDoc.getPageIndices());
+                    p1.forEach(p => mergedDoc.addPage(p));
+                    const p2 = await mergedDoc.copyPages(uploadedDoc, uploadedDoc.getPageIndices());
+                    p2.forEach(p => mergedDoc.addPage(p));
+
+                    const finalBytes = await mergedDoc.save();
+                    const blob = new Blob([finalBytes], { type: 'application/pdf' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = fileName;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                } else {
+                    doc.save(fileName);
+                }
+
+                showToast(`Downloaded "${fileName}" successfully!`, 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Could not generate PDF. Please try again.', 'error');
+            }
+        }
+
+        // =========================================================
+        // TEACHER POST RESOURCE MODAL HANDLERS
+        // =========================================================
+        function openPostModal() {
+            document.getElementById('post-modal').classList.remove('hidden');
+        }
+        function closePostModal() {
+            document.getElementById('post-modal').classList.add('hidden');
+        }
+
+        function handlePostFileChange(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                selectedPostFileName = file.name;
+                document.getElementById('post-file-label').textContent = `Selected: ${file.name}`;
+                const reader = new FileReader();
+                reader.onload = e => { selectedPostFileData = e.target.result; };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function handleTeacherPostSubmit(e) {
+            e.preventDefault();
+            const title = document.getElementById('post-title').value.trim();
+            const subject = document.getElementById('post-subject').value;
+            const type = document.getElementById('post-type').value;
+            const grade = document.getElementById('post-grade').value;
+            const dueDate = document.getElementById('post-duedate').value || 'Next Week';
+            const videoUrl = document.getElementById('post-video').value.trim();
+            const description = document.getElementById('post-desc').value.trim();
+
+            resources.unshift({
+                id: 'res-' + Date.now(),
+                title,
+                subject,
+                type,
+                grade,
+                teacher: 'Teacher (You)',
+                teacherAvatar: 'https://placehold.co/80x80/059669/ffffff?text=TR',
+                uploadDate: 'Just now',
+                dueDate,
+                fileName: selectedPostFileName || `${subject.replace(/\s+/g, '_')}_${type.replace(/\s+/g, '_')}.pdf`,
+                fileData: selectedPostFileData,
+                fileSize: '2.1 MB',
+                videoUrl,
+                description,
+                likes: 0,
+                userLiked: false,
+                comments: []
+            });
+
+            closePostModal();
+            renderSubjectCards();
+            renderResources();
+            e.target.reset();
+            selectedPostFileName = '';
+            selectedPostFileData = null;
+            document.getElementById('post-file-label').textContent = 'Click to select PDF document';
+            showToast('Resource published to Super Student HUB!', 'success');
+        }
+
+        // =========================================================
+        // EXAM COUNTDOWN & INTERACTIVE REVISION TOOLS MODAL
+        // =========================================================
+        function calculateExamCountdown() {
+            const val = document.getElementById('exam-date-input').value;
+            if (!val) return;
+            const target = new Date(val + 'T08:00:00');
+            const now = new Date();
+            const diffDays = Math.max(0, Math.ceil((target - now) / (1000 * 60 * 60 * 24)));
+            const weeks = Math.max(1, Math.ceil(diffDays / 7));
+
+            document.getElementById('countdown-days-label').textContent = `${diffDays} day${diffDays === 1 ? '' : 's'} to go`;
+            document.getElementById('countdown-sub-label').textContent = `${weeks}-week revision schedule ready across all 9 subjects.`;
+        }
+
+        let currentQuizIdx = 0;
+        let currentQuizScore = 0;
+        let currentCardIdx = 0;
+        let isCardFlipped = false;
+
+        function openToolModal(tool, filterSubject = null) {
+            const modal = document.getElementById('tool-modal');
+            const titleEl = document.getElementById('tool-modal-title');
+            const subEl = document.getElementById('tool-modal-subtitle');
+            const bodyEl = document.getElementById('tool-modal-body');
+
+            modal.classList.remove('hidden');
+
+            if (tool === 'quiz') {
+                currentQuizIdx = 0;
+                currentQuizScore = 0;
+                titleEl.textContent = 'Timed Multi-Subject Mock Quiz';
+                subEl.textContent = 'Instant marking & explanations across Super Student HUB subjects';
+                renderQuizQuestion();
+            } else if (tool === 'flashcards') {
+                titleEl.textContent = 'Interactive 3D Flashcards';
+                subEl.textContent = 'Click card to flip between prompt and definition';
+                if (filterSubject) {
+                    const foundIdx = FLASHCARDS_BANK.findIndex(c => c.subject === filterSubject);
+                    currentCardIdx = foundIdx >= 0 ? foundIdx : 0;
+                } else {
+                    currentCardIdx = 0;
+                }
+                isCardFlipped = false;
+                renderFlashcardView();
+            } else if (tool === 'checklist') {
+                titleEl.textContent = 'Specification Confidence Checklist';
+                subEl.textContent = 'Rate topics Red, Amber, or Green to update your subject progress bars';
+                renderChecklistView();
+            } else if (tool === 'planner') {
+                titleEl.textContent = 'Week-by-Week Revision Planner';
+                subEl.textContent = 'Prioritizes Red and Amber syllabus topics automatically';
+                renderPlannerView();
+            }
+        }
+
+        function closeToolModal() {
+            document.getElementById('tool-modal').classList.add('hidden');
+        }
+
+        function renderQuizQuestion() {
+            const bodyEl = document.getElementById('tool-modal-body');
+            if (currentQuizIdx >= QUIZ_QUESTIONS.length) {
+                const pct = Math.round((currentQuizScore / QUIZ_QUESTIONS.length) * 100);
+                bodyEl.innerHTML = `
+                    <div class="text-center py-6 space-y-4">
+                        <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-2xl font-extrabold">
+                            ${pct}%
+                        </div>
+                        <h4 class="text-xl font-extrabold text-slate-900">Mock Quiz Complete!</h4>
+                        <p class="text-xs sm:text-sm text-slate-600">You scored <strong>${currentQuizScore} out of ${QUIZ_QUESTIONS.length}</strong>.</p>
+                        <div class="flex justify-center gap-3 pt-2">
+                            <button onclick="openToolModal('quiz')" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Retry Quiz</button>
+                            <button onclick="closeToolModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Done</button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const qObj = QUIZ_QUESTIONS[currentQuizIdx];
+            bodyEl.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700">${qObj.subject}</span>
+                        <span class="text-slate-500">Question ${currentQuizIdx + 1} of ${QUIZ_QUESTIONS.length} · Score: ${currentQuizScore}</span>
+                    </div>
+                    <h4 class="font-extrabold text-slate-900 text-base leading-snug">${qObj.q}</h4>
+                    <div class="space-y-2.5" id="quiz-options-box">
+                        ${qObj.options.map((opt, idx) => `
+                            <button type="button" onclick="answerQuiz(${idx})"
+                                    class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-blue-600 hover:bg-blue-50/40 text-xs sm:text-sm font-semibold text-slate-800 transition">
+                                <span class="inline-block w-6 font-extrabold text-blue-600">${String.fromCharCode(65 + idx)}.</span> ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="quiz-feedback-box" class="hidden p-3.5 rounded-xl text-xs"></div>
+                </div>
+            `;
+        }
+
+        function answerQuiz(selectedIdx) {
+            const qObj = QUIZ_QUESTIONS[currentQuizIdx];
+            const isCorrect = selectedIdx === qObj.answer;
+            if (isCorrect) currentQuizScore++;
+
+            const fb = document.getElementById('quiz-feedback-box');
+            fb.classList.remove('hidden');
+            fb.className = isCorrect
+                ? 'p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs space-y-2'
+                : 'p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs space-y-2';
+
+            fb.innerHTML = `
+                <p class="font-extrabold">${isCorrect ? '✅ Correct!' : `❌ Incorrect. Correct answer: ${qObj.options[qObj.answer]}`}</p>
+                <p>${qObj.explanation}</p>
+                <button type="button" onclick="currentQuizIdx++; renderQuizQuestion()"
+                        class="mt-1 px-4 py-2 rounded-lg bg-slate-900 text-white font-bold text-xs">
+                    Next Question →
+                </button>
+            `;
+            document.getElementById('quiz-options-box').classList.add('pointer-events-none', 'opacity-75');
+        }
+
+        function renderFlashcardView() {
+            const bodyEl = document.getElementById('tool-modal-body');
+            const card = FLASHCARDS_BANK[currentCardIdx];
+            bodyEl.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900">${card.subject}</span>
+                        <span class="text-slate-500">Card ${currentCardIdx + 1} of ${FLASHCARDS_BANK.length}</span>
+                    </div>
+
+                    <div onclick="isCardFlipped = !isCardFlipped; renderFlashcardView()"
+                         class="cursor-pointer min-h-[200px] rounded-2xl p-6 flex flex-col items-center justify-center text-center border-2 transition shadow-sm ${isCardFlipped ? 'bg-slate-900 text-white border-amber-400' : 'bg-blue-50/60 text-slate-950 border-blue-200'}">
+                        <span class="text-[10px] uppercase tracking-wider font-extrabold mb-2 ${isCardFlipped ? 'text-amber-400' : 'text-blue-600'}">
+                            ${isCardFlipped ? 'Answer / Explanation (Click to flip back)' : 'Concept / Prompt (Click to flip)'}
+                        </span>
+                        <p class="text-base sm:text-lg font-extrabold leading-relaxed">
+                            ${isCardFlipped ? card.back : card.front}
+                        </p>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2">
+                        <button type="button" onclick="currentCardIdx = (currentCardIdx - 1 + FLASHCARDS_BANK.length) % FLASHCARDS_BANK.length; isCardFlipped = false; renderFlashcardView()"
+                                class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">
+                            ← Previous
+                        </button>
+                        <button type="button" onclick="isCardFlipped = !isCardFlipped; renderFlashcardView()"
+                                class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold">
+                            Flip Card
+                        </button>
+                        <button type="button" onclick="currentCardIdx = (currentCardIdx + 1) % FLASHCARDS_BANK.length; isCardFlipped = false; renderFlashcardView()"
+                                class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">
+                            Next →
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderChecklistView() {
+            const bodyEl = document.getElementById('tool-modal-body');
+            bodyEl.innerHTML = SUBJECTS_DATA.map(sub => `
+                <div class="border border-slate-200 rounded-2xl p-4 space-y-2.5">
+                    <h4 class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid ${sub.icon}" style="color:${sub.color}"></i>
+                        <span>${sub.name}</span>
+                    </h4>
+                    <div class="space-y-2">
+                        ${sub.topics.map((topic, idx) => {
+                            const key = `${sub.name}__${idx}`;
+                            const val = topicConfidence[key] || 'none';
+                            return `
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 p-2.5 rounded-xl">
+                                    <span class="font-medium text-slate-700">${topic}</span>
+                                    <div class="flex items-center gap-1">
+                                        <button onclick="setTopicRating('${key}', 'red')" class="px-2 py-1 rounded-md font-bold ${val === 'red' ? 'bg-rose-600 text-white' : 'bg-white border border-slate-200 text-rose-600'}">Red</button>
+                                        <button onclick="setTopicRating('${key}', 'amber')" class="px-2 py-1 rounded-md font-bold ${val === 'amber' ? 'bg-amber-500 text-slate-950' : 'bg-white border border-slate-200 text-amber-700'}">Amber</button>
+                                        <button onclick="setTopicRating('${key}', 'green')" class="px-2 py-1 rounded-md font-bold ${val === 'green' ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-emerald-700'}">Green</button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function setTopicRating(key, rating) {
+            topicConfidence[key] = rating;
+            localStorage.setItem('ssh_topic_confidence', JSON.stringify(topicConfidence));
+            renderChecklistView();
+            renderSubjectCards();
+        }
+
+        function renderPlannerView() {
+            const bodyEl = document.getElementById('tool-modal-body');
+            const weeks = [
+                { wk: 'Week 1', focus: 'Mathematics & Physics', task: 'Complete Calculus III PDF + Equilibrium Lab + 20 Flashcards' },
+                { wk: 'Week 2', focus: 'ICT & Chemistry', task: 'Practice SQL Queries, IGCSE ICT Paper 1 & Organic Mechanisms' },
+                { wk: 'Week 3', focus: 'Biology & English Literature', task: 'Review Genetics Mark Scheme + Shakespeare Act III Critical Essay' },
+                { wk: 'Week 4', focus: 'Geography, Business & Islamiyat', task: 'Coastal Case Studies, Break-Even Finance & Quranic Themes' }
+            ];
+            bodyEl.innerHTML = `
+                <div class="space-y-3">
+                    <p class="text-xs text-slate-600">Recommended 4-week rotation covering all 9 subjects on Super Student HUB:</p>
+                    ${weeks.map(w => `
+                        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex items-start justify-between gap-3">
+                            <div>
+                                <span class="text-[11px] font-extrabold uppercase text-blue-700">${w.wk} · ${w.focus}</span>
+                                <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">${w.task}</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold shrink-0">Active</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // =========================================================
+        // CLASS FORUM, SUPPORT TICKETS, LOGO & AUTH MODALS
+        // =========================================================
+        function renderForumMessages() {
+            const container = document.getElementById('chat-messages-container');
+            container.innerHTML = forumMessages.map(m => `
+                <div class="flex items-start gap-3">
+                    <img src="${m.avatar}" alt="${m.sender}" class="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm max-w-xl">
+                        <div class="flex items-center justify-between gap-4 mb-1">
+                            <span class="text-xs font-extrabold ${m.role === 'Teacher' ? 'text-emerald-700' : 'text-slate-900'}">
+                                ${m.sender} <span class="ml-1 px-1.5 py-0.2 rounded text-[10px] ${m.role === 'Teacher' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">${m.role}</span>
+                            </span>
+                            <span class="text-[10px] text-slate-400">${m.time}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${m.text}</p>
+                    </div>
+                </div>
+            `).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function handleSendForumMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('forum-message-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            forumMessages.push({
+                id: 'f-' + Date.now(),
+                sender: currentRole === 'teacher' ? 'Teacher (You)' : 'Student (You)',
+                role: currentRole === 'teacher' ? 'Teacher' : 'Student',
+                avatar: currentRole === 'teacher' ? 'https://placehold.co/80x80/059669/ffffff?text=TR' : 'https://placehold.co/80x80/2563eb/ffffff?text=ST',
+                text,
+                time: 'Just now'
+            });
+            input.value = '';
+            renderForumMessages();
+        }
+
+        function handleSupportTicket(e) {
+            e.preventDefault();
+            showToast('Support ticket submitted! Our ICT desk will reply within 2 hours.', 'success');
+            e.target.reset();
+        }
+
+        function openLogoModal() { document.getElementById('logo-modal').classList.remove('hidden'); }
+        function closeLogoModal() { document.getElementById('logo-modal').classList.add('hidden'); }
+
+        function handleCustomLogoUpload(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    document.getElementById('default-brand-svg').classList.add('hidden');
+                    const img = document.getElementById('custom-brand-img');
+                    img.src = e.target.result;
+                    img.classList.remove('hidden');
+                    showToast('Custom Super Student HUB logo applied!', 'success');
+                    closeLogoModal();
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function resetDefaultEmblem() {
+            document.getElementById('custom-brand-img').classList.add('hidden');
+            document.getElementById('default-brand-svg').classList.remove('hidden');
+            showToast('Restored default gold & royal-blue emblem.', 'info');
+            closeLogoModal();
+        }
+
+        function openAuthModal() { document.getElementById('auth-modal').classList.remove('hidden'); }
+        function closeAuthModal() { document.getElementById('auth-modal').classList.add('hidden'); }
+
+        function handleQuickAuth(e) {
+            e.preventDefault();
+            const name = document.getElementById('auth-name').value.trim();
+            const role = document.getElementById('auth-role').value;
+            setRole(role);
+            closeAuthModal();
+            showToast(`Welcome to Super Student HUB, ${name}!`, 'success');
+        }
+
+        // =========================================================
+        // TOAST NOTIFICATION HELPER
+        // =========================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const borderClass =
+                type === 'success' ? 'border-emerald-500' :
+                type === 'error' ? 'border-rose-500' : 'border-blue-500';
+            const iconClass =
+                type === 'success' ? 'fa-circle-check text-emerald-400' :
+                type === 'error' ? 'fa-circle-exclamation text-rose-400' : 'fa-circle-info text-blue-400';
+
+            toast.className = `pointer-events-auto bg-slate-950 text-white border-l-4 ${borderClass} px-4 py-3 rounded-xl shadow-xl flex items-center justify-between gap-3 text-xs transition-all duration-300`;
+            toast.innerHTML = `
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid ${iconClass} text-sm"></i>
+                    <span class="font-semibold">${message}</span>
+                </div>
+                <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+    </script>
+</body>
+</html>
